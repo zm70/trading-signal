@@ -1,0 +1,452 @@
+{% extends "base.html" %}
+
+{% block title %}{{ symbol }} Trading Signal{% endblock %}
+
+{% block content %}
+<div class="crypto-header">
+    <h1><i class="fas fa-chart-area me-3"></i>{{ symbol }} Trading Signal</h1>
+    <p>Technical Analysis and Trading Signals based on RSI & MACD</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <!-- RSI Analysis Section -->
+        <div class="signal-card mb-4">
+            <h4 class="text-center mb-3">
+                <i class="fas fa-chart-line me-2 text-primary"></i>RSI Analysis
+            </h4>
+            <div class="rsi-display">
+                <div class="rsi-value">{{ rsi_value }}</div>
+                <div class="rsi-label">RSI Value</div>
+            </div>
+            
+            <div class="text-center mb-3">
+                <span class="badge bg-{{ signal_color }} signal-badge">
+                    <i class="fas fa-{% if signal_color == 'success' %}arrow-up{% elif signal_color == 'danger' %}arrow-down{% else %}minus{% endif %} me-2"></i>
+                    {{ signal }}
+                </span>
+            </div>
+            
+            <div class="rsi-info text-center">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="info-card">
+                            <i class="fas fa-thermometer-half text-info"></i>
+                            <div class="info-text">
+                                <strong>Oversold:</strong> {{ "Yes" if rsi_value < 30 else "No" }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-card">
+                            <i class="fas fa-balance-scale text-warning"></i>
+                            <div class="info-text">
+                                <strong>Neutral:</strong> {{ "Yes" if 30 <= rsi_value <= 70 else "No" }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-card">
+                            <i class="fas fa-thermometer-full text-danger"></i>
+                            <div class="info-text">
+                                <strong>Overbought:</strong> {{ "Yes" if rsi_value > 70 else "No" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MACD Analysis Section -->
+        <div class="signal-card mb-4">
+            <h4 class="text-center mb-3">
+                <i class="fas fa-chart-bar me-2 text-success"></i>MACD Analysis
+            </h4>
+            <div class="macd-display">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="macd-value-card">
+                            <div class="macd-value">{{ macd_line|default(0.0) }}</div>
+                            <div class="macd-label">MACD Line</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="macd-value-card">
+                            <div class="macd-value">{{ signal_line|default(0.0) }}</div>
+                            <div class="macd-label">Signal Line</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="macd-value-card">
+                            <div class="macd-value {{ 'text-success' if (histogram|default(0.0)) >= 0 else 'text-danger' }}">{{ histogram|default(0.0) }}</div>
+                            <div class="macd-label">Histogram</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <span class="badge bg-{{ macd_signal_color|default('secondary') }} signal-badge">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        {{ macd_signal|default('Hold') }}
+                    </span>
+                </div>
+                
+                <div class="macd-info text-center mt-3">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="info-card">
+                                <i class="fas fa-arrow-up text-success"></i>
+                                <div class="info-text">
+                                    <strong>Bullish:</strong> {{ "Yes" if bullish_crossover|default(false) else "No" }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="info-card">
+                                <i class="fas fa-arrow-down text-danger"></i>
+                                <div class="info-text">
+                                    <strong>Bearish:</strong> {{ "Yes" if bearish_crossover|default(false) else "No" }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="info-card">
+                                <i class="fas fa-plus text-info"></i>
+                                <div class="info-text">
+                                    <strong>Above Zero:</strong> {{ "Yes" if above_zero|default(false) else "No" }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="info-card">
+                                <i class="fas fa-bolt text-warning"></i>
+                                <div class="info-text">
+                                    <strong>Momentum:</strong> {{ momentum|default('neutral')|title }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Combined Analysis Section -->
+        <div class="signal-card mb-4">
+            <h4 class="text-center mb-3">
+                <i class="fas fa-layer-group me-2 text-primary"></i>Combined Analysis
+            </h4>
+            <div class="combined-analysis-display">
+                <div class="text-center">
+                    <span class="badge bg-{{ combined_signal_color|default('secondary') }} signal-badge fs-5">
+                        <i class="fas fa-{% if combined_signal_color == 'success' %}arrow-up{% elif combined_signal_color == 'danger' %}arrow-down{% else %}minus{% endif %} me-2"></i>
+                        {{ combined_signal|default('Hold')|upper }} - {{ signal_strength|default('Neutral') }}
+                    </span>
+                </div>
+                <div class="text-center mt-3">
+                    <div class="confidence-score">
+                        <span class="badge bg-info fs-6">Confidence: {{ confidence_score|default(0.0) }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Statistics Section -->
+        <div class="signal-card">
+            <h4 class="text-center mb-3">
+                <i class="fas fa-info-circle me-2 text-info"></i>Analysis Information
+            </h4>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">{{ symbol.replace('USDT', '') }}</div>
+                    <div class="stat-label">Symbol</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ interval }}</div>
+                    <div class="stat-label">Timeframe</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ data_points }}</div>
+                    <div class="stat-label">Data Points</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ last_updated|default('Now') }}</div>
+                    <div class="stat-label">Last Updated</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Note:</strong> This analysis combines RSI (Relative Strength Index) and MACD (Moving Average Convergence Divergence) for more accurate trading signals. The combined analysis provides a confidence score to help with decision making.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .signal-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        border-left: 5px solid #3498db;
+    }
+    
+    .rsi-display {
+        text-align: center;
+        margin: 30px 0;
+    }
+    
+    .rsi-value {
+        font-size: 4rem;
+        font-weight: 700;
+        color: #2c3e50;
+    }
+    
+    .rsi-label {
+        color: #7f8c8d;
+        font-size: 1.2rem;
+        margin-top: 10px;
+    }
+    
+    .signal-badge {
+        font-size: 1.2rem;
+        padding: 15px 25px;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .signal-badge:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-top: 30px;
+    }
+    
+    .stat-card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border-color: #3498db;
+    }
+    
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .stat-label {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+    
+    .macd-display {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 25px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .macd-value-card {
+        text-align: center;
+        padding: 15px;
+        background: white;
+        border-radius: 10px;
+        border: 1px solid #dee2e6;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .macd-value-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border-color: #3498db;
+    }
+    
+    .macd-value-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.1), transparent);
+        transition: left 0.5s ease;
+    }
+    
+    .macd-value-card:hover::before {
+        left: 100%;
+    }
+    
+    .macd-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 8px;
+    }
+    
+    .macd-label {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .combined-analysis-display {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        padding: 25px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .combined-analysis-display::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+    
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    .combined-analysis-display h5 {
+        color: white;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .confidence-score {
+        margin-top: 15px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .confidence-score .badge {
+        font-size: 1rem;
+        padding: 10px 20px;
+        border-radius: 20px;
+    }
+    
+    .info-card {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 10px 0;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+    
+    .info-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        border-color: #3498db;
+    }
+    
+    .info-card i {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .info-text {
+        font-size: 0.9rem;
+        color: #2c3e50;
+    }
+    
+    .rsi-info, .macd-info {
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animate RSI value
+    document.addEventListener('DOMContentLoaded', function() {
+        const rsiValue = document.querySelector('.rsi-value');
+        if (rsiValue) {
+            const finalValue = parseFloat(rsiValue.textContent);
+            let currentValue = 0;
+            const increment = finalValue / 50;
+            
+            const timer = setInterval(() => {
+                currentValue += increment;
+                if (currentValue >= finalValue) {
+                    currentValue = finalValue;
+                    clearInterval(timer);
+                }
+                rsiValue.textContent = currentValue.toFixed(2);
+            }, 50);
+        }
+        
+        // Animate MACD values
+        const macdValues = document.querySelectorAll('.macd-value');
+        macdValues.forEach((element, index) => {
+            const finalValue = parseFloat(element.textContent);
+            let currentValue = 0;
+            const increment = finalValue / 30;
+            
+            setTimeout(() => {
+                const timer = setInterval(() => {
+                    currentValue += increment;
+                    if (currentValue >= finalValue) {
+                        currentValue = finalValue;
+                        clearInterval(timer);
+                    }
+                    element.textContent = currentValue.toFixed(4);
+                }, 30);
+            }, index * 200);
+        });
+        
+        // Animate confidence score
+        const confidenceElement = document.querySelector('.confidence-score .badge');
+        if (confidenceElement) {
+            const confidenceText = confidenceElement.textContent;
+            const confidenceMatch = confidenceText.match(/(\d+\.?\d*)/);
+            if (confidenceMatch) {
+                const finalConfidence = parseFloat(confidenceMatch[1]);
+                let currentConfidence = 0;
+                const increment = finalConfidence / 40;
+                
+                setTimeout(() => {
+                    const timer = setInterval(() => {
+                        currentConfidence += increment;
+                        if (currentConfidence >= finalConfidence) {
+                            currentConfidence = finalConfidence;
+                            clearInterval(timer);
+                        }
+                        confidenceElement.textContent = `Confidence: ${currentConfidence.toFixed(1)}%`;
+                    }, 40);
+                }, 1000);
+            }
+        }
+    });
+</script>
+{% endblock %}
