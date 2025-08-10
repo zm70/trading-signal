@@ -11,6 +11,7 @@ import time
 from app.core.config import settings
 from app.api.endpoints import router
 from app.core.exceptions import CryptoPredictionError
+from app.services.websocket_service import websocket_service
 
 # Configure logging
 logging.basicConfig(
@@ -93,12 +94,18 @@ async def startup_event():
     """Application startup event."""
     logger.info(f"Starting {settings.app_name} v{settings.app_version}")
     logger.info(f"Debug mode: {settings.debug}")
+    
+    # Start WebSocket service
+    await websocket_service.start()
 
 
 @app.on_event("shutdown")
 async def shutdown_event():
     """Application shutdown event."""
     logger.info(f"Shutting down {settings.app_name}")
+    
+    # Stop WebSocket service
+    await websocket_service.stop()
 
 
 # Include API routes

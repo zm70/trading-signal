@@ -272,3 +272,227 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* Real-time Price Updates and WebSocket Styles */
+
+/* Price Update Flash Animation */
+.price-update-flash {
+    animation: priceFlash 1s ease-in-out;
+}
+
+@keyframes priceFlash {
+    0% { background-color: transparent; }
+    50% { background-color: rgba(40, 167, 69, 0.2); }
+    100% { background-color: transparent; }
+}
+
+/* Connection Status Indicator */
+.connection-status-indicator {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #6c757d;
+    transition: background-color 0.3s ease;
+}
+
+.status-dot.connected {
+    background-color: #28a745;
+    animation: pulse 2s infinite;
+}
+
+.status-dot.disconnected {
+    background-color: #dc3545;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.status-text {
+    color: #6c757d;
+    transition: color 0.3s ease;
+}
+
+.status-text.text-success {
+    color: #28a745;
+}
+
+.status-text.text-danger {
+    color: #dc3545;
+}
+
+/* Price Change Indicator */
+.price-change-indicator {
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+.price-change-indicator.text-success {
+    background: rgba(40, 167, 69, 0.1);
+}
+
+.price-change-indicator.text-danger {
+    background: rgba(220, 53, 69, 0.1);
+}
+
+/* Enhanced Price Display */
+.price-display-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.price-display-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.price-display-card:hover::before {
+    left: 100%;
+}
+
+/* Real-time Price Value */
+.price-value {
+    position: relative;
+    display: inline-block;
+    transition: all 0.3s ease;
+}
+
+.price-value.updating {
+    transform: scale(1.05);
+}
+
+/* WebSocket Connection Status */
+.websocket-status {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+}
+
+.websocket-status.connected {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.websocket-status.disconnected {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.websocket-status.connecting {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+/* Price Loading State */
+.price-loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Responsive Design for WebSocket Elements */
+@media (max-width: 768px) {
+    .connection-status-indicator {
+        position: relative;
+        top: auto;
+        right: auto;
+        margin-top: 10px;
+        justify-content: center;
+    }
+    
+    .websocket-status {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        text-align: center;
+    }
+}
+
+/* WebSocket Error Handling */
+.websocket-error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    padding: 10px;
+    border-radius: 4px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+}
+
+.websocket-error .error-title {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.websocket-error .error-message {
+    font-size: 0.85rem;
+    opacity: 0.9;
+}
+
+/* Reconnection Attempts */
+.reconnection-info {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin: 8px 0;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.reconnection-info .attempt-count {
+    font-weight: 600;
+}
+
+.reconnection-info .next-attempt {
+    opacity: 0.8;
+    font-size: 0.8rem;
+    margin-top: 3px;
+}

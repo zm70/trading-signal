@@ -1,14 +1,16 @@
 """
 API endpoints for cryptocurrency analysis.
 """
-from fastapi import APIRouter, HTTPException, Query, Path
+from fastapi import APIRouter, HTTPException, Query, Path, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse
 from typing import List, Optional
 import logging
+import json
 
 from app.models.crypto import CryptoAnalysis, Timeframe, SearchResult
 from app.services.binance_service import BinanceService
 from app.services.analysis_service import AnalysisService
+from app.services.websocket_service import websocket_service
 from app.core.config import settings
 from app.core.exceptions import BinanceAPIError, SymbolNotFoundError, AnalysisError
 from app.utils.template_renderer import render_analysis_template
@@ -412,14 +414,20 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
                                         Current Price
                                     </h3>
                                     <div class="current-price">
-                                        <span class="price-value">
-                                            {f"${current_price:.4f}" if current_price else "Loading..."}
+                                        <span class="price-value" data-price-symbol="{analysis.symbol}">
+                                            {f"${current_price:.4f}" if current_price else "Connecting..."}
                                         </span>
                                         <span class="price-symbol">{analysis.symbol}USDT</span>
                                     </div>
                                     <div class="price-time">
                                         <i class="fas fa-clock me-1"></i>
-                                        <span id="last-updated">Just now</span>
+                                        <span id="last-updated">Connecting to live feed...</span>
+                                    </div>
+                                    <div class="price-details mt-2">
+                                        <small class="text-muted">
+                                            <i class="fas fa-wifi me-1"></i>
+                                            <span class="connection-status">Establishing WebSocket connection...</span>
+                                        </small>
                                     </div>
                                 </div>
                             </div>
@@ -591,3 +599,113 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
     """
     
     return HTMLResponse(content=html_content)
+
+
+# WebSocket endpoints for real-time price updates
+@router.websocket("/ws/price/{symbol}")
+async def websocket_price_endpoint(websocket: WebSocket, symbol: str):
+    """
+    WebSocket endpoint for real-time price updates.
+    
+    Args:
+        websocket: WebSocket connection
+        symbol: Cryptocurrency symbol (e.g., BTC, ETH)
+    """
+    await websocket.accept()
+    
+    try:
+        # Normalize symbol
+        symbol = symbol.upper().replace("USDT", "")
+        full_symbol = f"{symbol}USDT"
+        
+        # Subscribe to price updates
+        await websocket_service.subscribe_client(websocket, full_symbol)
+        
+        # Send initial connection confirmation
+        await websocket.send_text(json.dumps({
+            "type": "connection_established",
+            "symbol": full_symbol,
+            "message": "Connected to real-time price updates"
+        }))
+        
+        # Keep connection alive and handle messages
+        while True:
+            try:
+                # Wait for any message from client (ping/pong for keep-alive)
+                data = await websocket.receive_text()
+                message = json.loads(data)
+                
+                if message.get("type") == "ping":
+                    await websocket.send_text(json.dumps({"type": "pong"}))
+                    
+            except WebSocketDisconnect:
+                logger.info(f"WebSocket disconnected for {full_symbol}")
+                break
+            except Exception as e:
+                logger.error(f"WebSocket error for {full_symbol}: {e}")
+                break
+                
+    except Exception as e:
+        logger.error(f"Error in WebSocket connection: {e}")
+        try:
+            await websocket.send_text(json.dumps({
+                "type": "error",
+                "message": str(e)
+            }))
+        except:
+            pass
+    finally:
+        # Unsubscribe client
+        await websocket_service.unsubscribe_client(websocket)
+
+
+@router.websocket("/ws/prices")
+async def websocket_all_prices_endpoint(websocket: WebSocket):
+    """
+    WebSocket endpoint for all cryptocurrency prices.
+    """
+    await websocket.accept()
+    
+    try:
+        # Send initial connection confirmation
+        await websocket.send_text(json.dumps({
+            "type": "connection_established",
+            "message": "Connected to all price updates"
+        }))
+        
+        # Send current cached prices
+        all_prices = websocket_service.get_all_prices()
+        if all_prices:
+            await websocket.send_text(json.dumps({
+                "type": "all_prices",
+                "data": all_prices
+            }))
+        
+        # Keep connection alive
+        while True:
+            try:
+                data = await websocket.receive_text()
+                message = json.loads(data)
+                
+                if message.get("type") == "ping":
+                    await websocket.send_text(json.dumps({"type": "pong"}))
+                    
+            except WebSocketDisconnect:
+                logger.info("WebSocket disconnected for all prices")
+                break
+            except Exception as e:
+                logger.error(f"WebSocket error for all prices: {e}")
+                break
+                
+    except Exception as e:
+        logger.error(f"Error in WebSocket connection: {e}")
+        try:
+            await websocket.send_text(json.dumps({
+                "type": "error",
+                "message": str(e)
+            }))
+        except:
+            pass
+    finally:
+        # Close connection
+        await websocket.close()
