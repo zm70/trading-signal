@@ -5,7 +5,7 @@ import asyncio
 import json
 import logging
 import websockets
-from typing import Dict, Set, Callable, Optional
+from typing import Dict, Set, Optional
 from datetime import datetime
 import ssl
 
@@ -22,6 +22,7 @@ class BinanceWebSocketService:
         self.binance_ws: Optional[websockets.WebSocketClientProtocol] = None
         self.running = False
         self.price_cache: Dict[str, Dict] = {}
+        self.binance_task: Optional[asyncio.Task] = None
         
     async def start(self):
         """Start the WebSocket service."""
@@ -32,21 +33,33 @@ class BinanceWebSocketService:
         logger.info("Starting Binance WebSocket service")
         
         # Start the Binance WebSocket connection
-        asyncio.create_task(self._connect_to_binance())
+        self.binance_task = asyncio.create_task(self._connect_to_binance())
         
     async def stop(self):
         """Stop the WebSocket service."""
         self.running = False
         logger.info("Stopping Binance WebSocket service")
         
+        # Cancel Binance task
+        if self.binance_task:
+            self.binance_task.cancel()
+            try:
+                await self.binance_task
+            except asyncio.CancelledError:
+                pass
+        
         # Close Binance connection
         if self.binance_ws:
             await self.binance_ws.close()
             
         # Close all client connections
-        for connection in self.connections.values():
-            await connection.close()
+        for connection in list(self.connections.values()):
+            try:
+                await connection.close()
+            except:
+                pass
         self.connections.clear()
+        self.subscribers.clear()
         
     async def _connect_to_binance(self):
         """Connect to Binance WebSocket stream."""
@@ -128,7 +141,7 @@ class BinanceWebSocketService:
         
         for connection in self.subscribers[symbol]:
             try:
-                await connection.send(message_str)
+                await connection.send_text(message_str)
             except websockets.exceptions.ConnectionClosed:
                 disconnected.add(connection)
             except Exception as e:
@@ -138,12 +151,15 @@ class BinanceWebSocketService:
         # Remove disconnected clients
         for connection in disconnected:
             self.subscribers[symbol].discard(connection)
-            if connection in self.connections:
-                del self.connections[connection]
-                
+            # Remove from all connections
+            for conn_id, conn in list(self.connections.items()):
+                if conn == connection:
+                    del self.connections[conn_id]
+                    break
+                    
     async def subscribe_client(self, websocket: websockets.WebSocketServerProtocol, symbol: str):
         """Subscribe a client to price updates for a specific symbol."""
-        client_id = id(websocket)
+        client_id = str(id(websocket))
         self.connections[client_id] = websocket
         
         if symbol not in self.subscribers:
@@ -158,7 +174,7 @@ class BinanceWebSocketService:
                 'data': self.price_cache[symbol]
             }
             try:
-                await websocket.send(json.dumps(message))
+                await websocket.send_text(json.dumps(message))
             except Exception as e:
                 logger.error(f"Error sending cached price: {e}")
                 
@@ -166,7 +182,7 @@ class BinanceWebSocketService:
         
     async def unsubscribe_client(self, websocket: websockets.WebSocketServerProtocol):
         """Unsubscribe a client from all price updates."""
-        client_id = id(websocket)
+        client_id = str(id(websocket))
         
         # Remove from all subscriptions
         for symbol, subscribers in self.subscribers.items():

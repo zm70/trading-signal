@@ -300,6 +300,7 @@ body {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     font-size: 0.85rem;
     font-weight: 500;
+    color: #d8dadc00;
 }
 
 .status-dot {

@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 import logging
 import time
 
@@ -42,6 +43,9 @@ app.add_middleware(
     TrustedHostMiddleware,
     allowed_hosts=["*"]  # Configure appropriately for production
 )
+
+# Mount static files
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 
 @app.middleware("http")
@@ -141,6 +145,13 @@ async def health_check():
         "version": settings.app_version,
         "timestamp": time.time()
     }
+
+@app.get("/test-websocket")
+async def test_websocket():
+    """Test WebSocket functionality."""
+    with open("test_websocket.html", "r") as f:
+        content = f.read()
+    return HTMLResponse(content=content)
 
 
 if __name__ == "__main__":

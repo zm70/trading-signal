@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .connected { background: #d4edda; color: #155724; }
+        .disconnected { background: #f8d7da; color: #721c24; }
+        .price { font-size: 24px; font-weight: bold; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>WebSocket Test Page</h1>
+    
+    <div id="status" class="status disconnected">Status: Disconnected</div>
+    <div id="price" class="price">Price: Loading...</div>
+    <div id="logs"></div>
+    
+    <script src="/static/js/websocket-price.js"></script>
+    <script>
+        // Test the WebSocket functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, testing WebSocket...');
+            
+            // Initialize real-time price display for BTC
+            const realTimePriceDisplay = new RealTimePriceDisplay('BTC');
+            
+            // Override the updatePrice method to show on our test page
+            const originalUpdatePrice = realTimePriceDisplay.updatePrice;
+            realTimePriceDisplay.updatePrice = function(priceData) {
+                console.log('Price update received:', priceData);
+                
+                // Update our test page
+                document.getElementById('price').textContent = `Price: $${priceData.price.toFixed(4)}`;
+                document.getElementById('status').textContent = `Status: Connected - Last Update: ${new Date().toLocaleTimeString()}`;
+                document.getElementById('status').className = 'status connected';
+                
+                // Call original method
+                originalUpdatePrice.call(this, priceData);
+            };
+            
+            // Override connection change method
+            const originalOnConnectionChange = realTimePriceDisplay.onConnectionChange;
+            realTimePriceDisplay.onConnectionChange = function(symbol, status) {
+                console.log('Connection status changed:', symbol, status);
+                
+                // Update our test page
+                if (status === 'connected') {
+                    document.getElementById('status').textContent = `Status: Connected to ${symbol}`;
+                    document.getElementById('status').className = 'status connected';
+                } else {
+                    document.getElementById('status').textContent = `Status: Disconnected from ${symbol}`;
+                    document.getElementById('status').className = 'status disconnected';
+                }
+                
+                // Call original method
+                originalOnConnectionChange.call(this, symbol, status);
+            };
+            
+            // Add to window for debugging
+            window.testDisplay = realTimePriceDisplay;
+        });
+    </script>
+</body>
+</html>

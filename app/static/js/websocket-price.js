@@ -1,6 +1,8 @@
 /**
  * WebSocket service for real-time cryptocurrency price updates
  */
+console.log('🚀 WebSocket price script loaded successfully!');
+
 class PriceWebSocketService {
     constructor() {
         this.connections = new Map();
@@ -23,7 +25,11 @@ class PriceWebSocketService {
             return;
         }
 
-        const wsUrl = `ws://${window.location.host}/ws/price/${symbol}`;
+        // Use secure WebSocket if page is served over HTTPS
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${protocol}//${window.location.host}/api/v1/ws/price/${symbol}`;
+        console.log(`Connecting to WebSocket: ${wsUrl}`);
+        
         const ws = new WebSocket(wsUrl);
 
         // Store callbacks
@@ -44,6 +50,7 @@ class PriceWebSocketService {
         ws.onmessage = (event) => {
             try {
                 const data = JSON.parse(event.data);
+                console.log(`Received message for ${symbol}:`, data);
                 
                 switch (data.type) {
                     case 'connection_established':
@@ -88,6 +95,8 @@ class PriceWebSocketService {
         // Connection error
         ws.onerror = (error) => {
             console.error(`WebSocket error for ${symbol}:`, error);
+            console.error(`WebSocket URL attempted: ${wsUrl}`);
+            console.error(`WebSocket readyState: ${ws.readyState}`);
         };
 
         // Start keep-alive ping
@@ -206,27 +215,40 @@ class PriceWebSocketService {
  */
 class RealTimePriceDisplay {
     constructor(symbol) {
+        console.log(`🔧 RealTimePriceDisplay constructor called with symbol: ${symbol}`);
+        
         this.symbol = symbol;
         this.priceElement = null;
         this.timeElement = null;
+        this.connectionStatusElement = null;
         this.websocketService = new PriceWebSocketService();
         this.currentPrice = null;
         this.priceChange = null;
         this.volume = null;
         this.lastUpdate = null;
         
+        console.log('🔧 RealTimePriceDisplay instance created, calling init()...');
         this.init();
     }
 
     init() {
+        console.log(`Initializing RealTimePriceDisplay for symbol: ${this.symbol}`);
+        
         // Find price display elements
         this.priceElement = document.querySelector('.price-value');
         this.timeElement = document.getElementById('last-updated');
+        this.connectionStatusElement = document.querySelector('.connection-status');
         
         if (!this.priceElement) {
             console.error('Price element not found');
             return;
         }
+
+        console.log('Found price elements:', {
+            priceElement: !!this.priceElement,
+            timeElement: !!this.timeElement,
+            connectionStatusElement: !!this.connectionStatusElement
+        });
 
         // Connect to WebSocket
         this.connectToWebSocket();
@@ -236,6 +258,7 @@ class RealTimePriceDisplay {
     }
 
     connectToWebSocket() {
+        console.log(`Initializing WebSocket connection for ${this.symbol}`);
         this.websocketService.connectToSymbol(
             this.symbol,
             (priceData) => this.updatePrice(priceData),
@@ -245,6 +268,7 @@ class RealTimePriceDisplay {
 
     updatePrice(priceData) {
         const { price, price_change, volume, timestamp } = priceData;
+        console.log(`Price update received for ${this.symbol}:`, priceData);
         
         // Update stored values
         this.currentPrice = price;
@@ -326,6 +350,20 @@ class RealTimePriceDisplay {
     }
 
     onConnectionChange(symbol, status) {
+        console.log(`Connection status changed for ${symbol}: ${status}`);
+        
+        // Update connection status text
+        if (this.connectionStatusElement) {
+            if (status === 'connected') {
+                // this.connectionStatusElement.textContent = 'Live';
+                // this.connectionStatusElement.className = 'connection-status text-success';
+            } else {
+                // this.connectionStatusElement.textContent = 'Disconnected';
+                // this.connectionStatusElement.className = 'connection-status text-danger';
+            }
+        }
+        
+        // Update visual indicator
         const statusIndicator = document.querySelector('.connection-status-indicator');
         if (statusIndicator) {
             const statusDot = statusIndicator.querySelector('.status-dot');
@@ -360,17 +398,32 @@ class RealTimePriceDisplay {
 
 // Auto-initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', function() {
-    // Check if we're on a crypto signal page
-    const pathParts = window.location.pathname.split('/');
-    if (pathParts.length > 1 && pathParts[1]) {
-        const symbol = pathParts[1].toUpperCase();
+    console.log('🚀 DOM loaded, checking for crypto signal page...');
+    
+    try {
+        // Check if we're on a crypto signal page
+        const pathParts = window.location.pathname.split('/');
+        console.log('Path parts:', pathParts);
         
-        // Initialize real-time price display
-        if (window.realTimePriceDisplay) {
-            window.realTimePriceDisplay.destroy();
+        if (pathParts.length > 1 && pathParts[1]) {
+            const symbol = pathParts[1].toUpperCase();
+            console.log(`✅ Detected crypto symbol: ${symbol}`);
+            
+            // Initialize real-time price display
+            if (window.realTimePriceDisplay) {
+                console.log('🔄 Destroying existing display...');
+                window.realTimePriceDisplay.destroy();
+            }
+            
+            console.log('🚀 Creating new RealTimePriceDisplay...');
+            window.realTimePriceDisplay = new RealTimePriceDisplay(symbol);
+            console.log(`✅ Real-time price display initialized for ${symbol}`);
+        } else {
+            console.log('ℹ️ Not on a crypto signal page, skipping WebSocket initialization');
         }
-        
-        window.realTimePriceDisplay = new RealTimePriceDisplay(symbol);
+    } catch (error) {
+        console.error('❌ Error during WebSocket initialization:', error);
+        console.error('Error stack:', error.stack);
     }
 });
 

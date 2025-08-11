@@ -419,11 +419,11 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
                                         </span>
                                         <span class="price-symbol">{analysis.symbol}USDT</span>
                                     </div>
-                                    <div class="price-time">
+                                    <div class="price-time" style="display: none;">
                                         <i class="fas fa-clock me-1"></i>
                                         <span id="last-updated">Connecting to live feed...</span>
                                     </div>
-                                    <div class="price-details mt-2">
+                                    <div class="price-details mt-2" style="display: none;">
                                         <small class="text-muted">
                                             <i class="fas fa-wifi me-1"></i>
                                             <span class="connection-status">Establishing WebSocket connection...</span>
@@ -594,6 +594,9 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
                 }}
             }});
         </script>
+        
+        <!-- WebSocket Script for Real-time Price Updates -->
+        <script src="/static/js/websocket-price.js"></script>
     </body>
     </html>
     """

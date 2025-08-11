@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple WebSocket Test</title>
+</head>
+<body>
+    <h1>WebSocket Test</h1>
+    <div id="output"></div>
+    
+    <script>
+        console.log('Basic script loaded');
+        document.getElementById('output').innerHTML = 'Basic script loaded at: ' + new Date().toLocaleTimeString();
+        
+        // Test if we can load the WebSocket script
+        const script = document.createElement('script');
+        script.src = '/static/js/websocket-price.js';
+        script.onload = function() {
+            console.log('WebSocket script loaded successfully');
+            document.getElementById('output').innerHTML += '<br>WebSocket script loaded at: ' + new Date().toLocaleTimeString();
+        };
+        script.onerror = function() {
+            console.error('Failed to load WebSocket script');
+            document.getElementById('output').innerHTML += '<br>Failed to load WebSocket script at: ' + new Date().toLocaleTimeString();
+        };
+        document.head.appendChild(script);
+    </script>
+</body>
+</html>
