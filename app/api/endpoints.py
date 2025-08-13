@@ -381,6 +381,69 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
                 from {{ transform: rotate(0deg); }}
                 to {{ transform: rotate(360deg); }}
             }}
+            
+            /* Search Container Styles */
+            .search-container {{
+                margin-bottom: 20px;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }}
+            
+            .search-container input {{
+                color: white !important;
+                background: rgba(255, 255, 255, 0.1) !important;
+                border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            }}
+            
+            .search-container input::placeholder {{
+                color: rgba(255, 255, 255, 0.7) !important;
+            }}
+            
+            .search-container .form-control:focus {{
+                background: rgba(255, 255, 255, 0.2) !important;
+                border-color: #3498db !important;
+                box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25) !important;
+                color: white !important;
+            }}
+            
+            .search-container .btn {{
+                background: rgba(52, 152, 219, 0.8) !important;
+                border-color: #3498db !important;
+                color: white !important;
+            }}
+            
+            .search-container .btn:hover {{
+                background: rgba(52, 152, 219, 1) !important;
+                border-color: #2980b9 !important;
+            }}
+            
+            .search-result-item {{
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 8px;
+                padding: 10px 15px;
+                margin: 5px 0;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                border: 2px solid transparent;
+                color: white;
+            }}
+            
+            .search-result-item:hover {{
+                background: rgba(255, 255, 255, 0.2);
+                transform: translateX(5px);
+                border-color: #3498db;
+            }}
+            
+            .search-result-item .currency-symbol {{
+                font-weight: 600;
+                color: #3498db;
+            }}
+            
+            .search-result-item .currency-name {{
+                font-size: 0.9rem;
+                opacity: 0.8;
+            }}
         </style>
     </head>
     <body>
@@ -392,6 +455,22 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
                         <i class="fas fa-chart-line fa-2x text-primary"></i>
                         <h3 class="mt-2">CoinPulse</h3>
                     </div>
+                    
+                    <!-- Search Box -->
+                    <div class="search-container mb-3">
+                        <div class="input-group">
+                            <input type="text" id="currencySearch" class="form-control form-control-sm" 
+                                   placeholder="Search currency..." 
+                                   style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: white;">
+                            <button class="btn btn-outline-light btn-sm" type="button" onclick="currencySearch.search()">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <!-- Search results will be handled by JavaScript -->
+                        
+
+                    </div>
+                    
                     <div class="currency-list">
                         {currency_list_html}
                     </div>
@@ -595,8 +674,17 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
             }});
         </script>
         
+        <!-- Component Scripts -->
+        <script src="/static/js/components/detailed-analysis.js"></script>
+        <script src="/static/js/components/search.js"></script>
+        <script src="/static/js/components/sidebar.js"></script>
+        <script src="/static/js/components/signal-card.js"></script>
+        
         <!-- WebSocket Script for Real-time Price Updates -->
         <script src="/static/js/websocket-price.js"></script>
+        
+        <!-- Main App Script -->
+        <script src="/static/js/main.js"></script>
     </body>
     </html>
     """

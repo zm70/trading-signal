@@ -39,6 +39,7 @@ body {
     color: #3498db;
 }
 
+/* Smart Currency List Styles */
 .currency-item {
     background: rgba(255, 255, 255, 0.1);
     border-radius: 10px;
@@ -47,6 +48,10 @@ body {
     cursor: pointer;
     transition: all 0.3s ease;
     border: 2px solid transparent;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .currency-item:hover {
@@ -58,6 +63,90 @@ body {
 .currency-item.active {
     background: #3498db;
     border-color: #2980b9;
+}
+
+/* Popularity Boost Notification */
+.popularity-boost-notification {
+    animation: slideInRight 0.5s ease;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.boost-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.boost-icon {
+    font-size: 1.2rem;
+    animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+
+.boost-text {
+    font-size: 0.9rem;
+}
+
+/* Enhanced Search Results */
+.search-result-item .currency-action {
+    font-size: 0.8rem;
+    color: #3498db;
+    font-weight: 600;
+    margin-top: 5px;
+    text-align: center;
+    padding: 3px 8px;
+    background: rgba(52, 152, 219, 0.1);
+    border-radius: 5px;
+}
+
+.search-result-item:hover .currency-action {
+    background: rgba(52, 152, 219, 0.2);
+}
+
+/* Currency List Enhancements */
+.currency-list {
+    max-height: 70vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+.currency-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.currency-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.currency-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+}
+
+.currency-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
 }
 
 /* Main Content Styles */
@@ -146,10 +235,15 @@ body {
 /* Search Styles */
 .search-container {
     margin-bottom: 20px;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
 
 .search-container input {
     color: white !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
 }
 
 .search-container input::placeholder {
@@ -161,6 +255,17 @@ body {
     border-color: #3498db !important;
     box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25) !important;
     color: white !important;
+}
+
+.search-container .btn {
+    background: rgba(52, 152, 219, 0.8) !important;
+    border-color: #3498db !important;
+    color: white !important;
+}
+
+.search-container .btn:hover {
+    background: rgba(52, 152, 219, 1) !important;
+    border-color: #2980b9 !important;
 }
 
 .search-result-item {
