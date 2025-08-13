@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Trading Signals - New Design Test</title>
+    
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* Modern Cryptocurrency Prediction Platform - 2024 Design */
+        
+        /* CSS Variables for consistent theming */
+        :root {
+            /* Primary Colors - Crypto/Fintech inspired */
+            --primary: #00d4aa;
+            --primary-dark: #00b894;
+            --primary-light: #00f5d4;
+            
+            /* Secondary Colors */
+            --secondary: #6366f1;
+            --secondary-dark: #4f46e5;
+            --secondary-light: #818cf8;
+            
+            /* Accent Colors */
+            --accent: #f59e0b;
+            --accent-dark: #d97706;
+            --accent-light: #fbbf24;
+            
+            /* Success/Error Colors */
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            
+            /* Neutral Colors - Modern Dark Theme */
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a2e;
+            --bg-tertiary: #16213e;
+            --bg-card: #1e293b;
+            --bg-sidebar: #0f172a;
+            
+            /* Text Colors */
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --text-accent: #00d4aa;
+            
+            /* Border Colors */
+            --border-primary: #334155;
+            --border-secondary: #475569;
+            --border-accent: #00d4aa;
+            
+            /* Spacing Scale */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+            
+            /* Border Radius */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --radius-2xl: 1.5rem;
+            
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Main Container */
+        .main-container {
+            background: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            background: var(--bg-sidebar);
+            width: 280px;
+            min-height: 100vh;
+            padding: var(--space-xl);
+            border-right: 1px solid var(--border-primary);
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+            padding: var(--space-lg);
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar h3 {
+            color: var(--text-primary);
+            font-size: 1.125rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: var(--space-xl);
+            letter-spacing: 0.025em;
+        }
+
+        /* Search Container */
+        .search-container {
+            margin-bottom: var(--space-xl);
+        }
+
+        .search-container .input-group {
+            position: relative;
+        }
+
+        .search-container input {
+            background: var(--bg-card);
+            border: 1px solid var(--border-primary);
+            color: var(--text-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md) var(--space-lg);
+            font-size: 0.875rem;
+            transition: all var(--transition-normal);
+            width: 100%;
+        }
+
+        .search-container input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.1);
+            background: var(--bg-tertiary);
+        }
+
+        .search-container input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-container .btn {
+            background: var(--primary);
+            border: none;
+            color: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md) var(--space-lg);
+            font-weight: 600;
+            transition: all var(--transition-normal);
+            position: absolute;
+            right: 4px;
+            top: 4px;
+        }
+
+        .search-container .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Currency List */
+        .currency-list {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .currency-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md) var(--space-lg);
+            margin-bottom: var(--space-sm);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .currency-item:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--primary);
+            transform: translateX(4px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .currency-item.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-color: var(--primary);
+            color: var(--bg-primary);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .currency-item i {
+            color: var(--accent);
+            font-size: 1rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--space-2xl);
+            background: var(--bg-primary);
+        }
+
+        /* Header Styles */
+        .crypto-header {
+            text-align: center;
+            margin-bottom: var(--space-3xl);
+            padding: var(--space-2xl) 0;
+        }
+
+        .crypto-header h1 {
+            color: var(--text-primary);
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .crypto-header p {
+            color: var(--text-muted);
+            font-size: 1.125rem;
+            font-weight: 400;
+        }
+
+        /* Welcome Card */
+        .welcome-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-3xl);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            margin-bottom: var(--space-2xl);
+            text-align: center;
+        }
+
+        .welcome-card .fa-chart-line {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: var(--space-lg);
+        }
+
+        .welcome-card h2 {
+            color: var(--text-primary);
+            margin-bottom: var(--space-md);
+        }
+
+        .welcome-card .lead {
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+            margin-bottom: var(--space-2xl);
+        }
+
+        /* Price Section */
+        .price-section {
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-2xl);
+            margin: var(--space-2xl) 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .price-section h4 {
+            color: var(--text-primary);
+            position: relative;
+            z-index: 1;
+            margin-bottom: var(--space-xl);
+        }
+
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: var(--space-lg);
+            margin: var(--space-xl) 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .price-card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-xl);
+            padding: var(--space-lg);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .price-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .price-symbol {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-accent);
+            margin-bottom: var(--space-sm);
+        }
+
+        .price-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--space-sm);
+        }
+
+        .price-change {
+            font-size: 0.875rem;
+            font-weight: 500;
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+        }
+
+        .price-change.positive {
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .price-change.negative {
+            color: var(--error);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-lg);
+            margin: var(--space-2xl) 0;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            text-align: center;
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform var(--transition-normal);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: var(--space-lg);
+        }
+
+        .feature-card h5 {
+            color: var(--text-primary);
+            margin-bottom: var(--space-md);
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform var(--transition-normal);
+                z-index: 1000;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: var(--space-lg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h3>Cryptocurrencies</h3>
+            
+            <!-- Search Box -->
+            <div class="search-container">
+                <div class="input-group">
+                    <input type="text" id="currencySearch" class="form-control" 
+                           placeholder="Search currency..." 
+                           aria-label="Search cryptocurrencies">
+                    <button class="btn" type="button">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="currency-list">
+                <div class="currency-item active">
+                    <i class="fas fa-coins"></i>
+                    <span>BTC</span>
+                </div>
+                <div class="currency-item">
+                    <i class="fas fa-coins"></i>
+                    <span>ETH</span>
+                </div>
+                <div class="currency-item">
+                    <i class="fas fa-coins"></i>
+                    <span>BNB</span>
+                </div>
+                <div class="currency-item">
+                    <i class="fas fa-coins"></i>
+                    <span>ADA</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="crypto-header">
+                <h1><i class="fas fa-chart-area me-3"></i>Crypto Trading Signals</h1>
+                <p>Advanced Technical Analysis and AI-Powered Trading Signals</p>
+            </div>
+
+            <div class="welcome-card">
+                <div class="text-center mb-4">
+                    <i class="fas fa-chart-line"></i>
+                    <h2>Welcome to Crypto Trading Signals</h2>
+                    <p class="lead">Get real-time RSI and MACD analysis for popular cryptocurrencies with professional-grade insights</p>
+                </div>
+                
+                <!-- Real-time Price Display -->
+                <div class="price-section">
+                    <h4 class="text-center mb-3">
+                        <i class="fas fa-dollar-sign me-2"></i>
+                        Live Cryptocurrency Prices
+                    </h4>
+                    <div class="price-grid" id="price-grid">
+                        <div class="price-card">
+                            <div class="price-symbol">BTC</div>
+                            <div class="price-value">$43,250.75</div>
+                            <div class="price-change positive">+2.45%</div>
+                        </div>
+                        <div class="price-card">
+                            <div class="price-symbol">ETH</div>
+                            <div class="price-value">$2,650.30</div>
+                            <div class="price-change positive">+1.87%</div>
+                        </div>
+                        <div class="price-card">
+                            <div class="price-symbol">BNB</div>
+                            <div class="price-value">$312.45</div>
+                            <div class="price-change negative">-0.92%</div>
+                        </div>
+                        <div class="price-card">
+                            <div class="price-symbol">ADA</div>
+                            <div class="price-value">$0.4850</div>
+                            <div class="price-change positive">+3.21%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h5>Advanced RSI & MACD</h5>
+                    <p>Professional-grade technical analysis with real-time Relative Strength Index and MACD calculations</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h5>AI-Powered Signals</h5>
+                    <p>Intelligent signal combination with confidence scoring and machine learning insights</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h5>Real-time Updates</h5>
+                    <p>Live price feeds and instant signal updates via WebSocket technology</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

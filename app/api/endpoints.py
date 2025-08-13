@@ -225,97 +225,195 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>CoinPulse | {analysis.symbol} Trading Signal</title>
+        <!-- Modern Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
         <style>
+            /* CSS Variables for consistent theming */
+            :root {{
+                /* Primary Colors - Crypto/Fintech inspired */
+                --primary: #00d4aa;
+                --primary-dark: #00b894;
+                --primary-light: #00f5d4;
+                
+                /* Secondary Colors */
+                --secondary: #6366f1;
+                --secondary-dark: #4f46e5;
+                --secondary-light: #818cf8;
+                
+                /* Accent Colors */
+                --accent: #f59e0b;
+                --accent-dark: #d97706;
+                --accent-light: #fbbf24;
+                
+                /* Success/Error Colors */
+                --success: #10b981;
+                --error: #ef4444;
+                --warning: #f59e0b;
+                
+                /* Neutral Colors - Modern Dark Theme */
+                --bg-primary: #0f0f23;
+                --bg-secondary: #1a1a2e;
+                --bg-tertiary: #16213e;
+                --bg-card: #1e293b;
+                --bg-sidebar: #0f172a;
+                
+                /* Text Colors */
+                --text-primary: #f8fafc;
+                --text-secondary: #cbd5e1;
+                --text-muted: #64748b;
+                --text-accent: #00d4aa;
+                
+                /* Border Colors */
+                --border-primary: #334155;
+                --border-secondary: #475569;
+                --border-accent: #00d4aa;
+                
+                /* Spacing Scale */
+                --space-xs: 0.25rem;
+                --space-sm: 0.5rem;
+                --space-md: 1rem;
+                --space-lg: 1.5rem;
+                --space-xl: 2rem;
+                --space-2xl: 3rem;
+                --space-3xl: 4rem;
+                
+                /* Border Radius */
+                --radius-sm: 0.375rem;
+                --radius-md: 0.5rem;
+                --radius-lg: 0.75rem;
+                --radius-xl: 1rem;
+                --radius-2xl: 1.5rem;
+                
+                /* Transitions */
+                --transition-fast: 0.15s ease;
+                --transition-normal: 0.3s ease;
+                --transition-slow: 0.5s ease;
+                
+                /* Shadow Colors */
+                --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+                --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+                --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+                --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+                --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            }}
+            
             body {{
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                background: var(--bg-primary);
+                color: var(--text-primary);
                 min-height: 100vh;
-                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             }}
             .main-container {{
-                background: rgba(255, 255, 255, 0.95);
-                border-radius: 20px;
-                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-                backdrop-filter: blur(10px);
-                margin: 20px;
-                overflow: hidden;
+                background: var(--bg-primary);
+                min-height: 100vh;
+                display: flex;
             }}
             .sidebar {{
-                background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+                background: var(--bg-sidebar);
                 color: white;
-                padding: 30px 20px;
+                padding: var(--space-xl) var(--space-lg);
                 min-height: 100vh;
             }}
             .currency-item {{
-                background: rgba(255, 255, 255, 0.1);
-                border-radius: 10px;
-                padding: 12px 15px;
-                margin: 8px 0;
+                background: var(--bg-card);
+                border: 1px solid var(--border-primary);
+                border-radius: var(--radius-lg);
+                padding: var(--space-sm) var(--space-md);
+                margin: var(--space-xs) 0;
                 cursor: pointer;
-                transition: all 0.3s ease;
-                border: 2px solid transparent;
+                transition: all var(--transition-normal);
+                display: flex;
+                align-items: center;
+                gap: var(--space-sm);
+                font-weight: 500;
+                font-size: 0.875rem;
             }}
             .currency-item:hover {{
-                background: rgba(255, 255, 255, 0.2);
-                transform: translateX(5px);
-                border-color: #3498db;
+                background: var(--bg-tertiary);
+                border-color: var(--primary);
+                transform: translateX(4px);
+                box-shadow: var(--shadow-md);
             }}
             .currency-item.active {{
-                background: #3498db;
-                border-color: #2980b9;
+                background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+                border-color: var(--primary);
+                color: var(--bg-primary);
+                box-shadow: var(--shadow-lg);
             }}
             .main-content {{
-                padding: 40px;
+                padding: var(--space-2xl);
             }}
             .signal-card {{
-                background: white;
-                border-radius: 15px;
-                padding: 30px;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-                margin-bottom: 30px;
-                border-left: 5px solid #3498db;
+                background: var(--bg-card);
+                border: 1px solid var(--border-primary);
+                border-radius: var(--radius-xl);
+                padding: var(--space-xl);
+                margin-bottom: var(--space-lg);
+                box-shadow: var(--shadow-lg);
+                position: relative;
+                overflow: hidden;
+            }}
+            .signal-card::before {{
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 4px;
+                height: 100%;
+                background: linear-gradient(180deg, var(--primary), var(--secondary));
             }}
             .rsi-display, .macd-display {{
                 text-align: center;
-                margin: 30px 0;
+                margin: var(--space-xl) 0;
             }}
             .rsi-value {{
-                font-size: 4rem;
+                font-size: 2.5rem;
                 font-weight: 700;
-                color: #2c3e50;
+                color: var(--text-primary);
+                margin-bottom: var(--space-sm);
             }}
             .macd-value {{
-                font-size: 2rem;
+                font-size: 1.5rem;
                 font-weight: 700;
-                color: #2c3e50;
+                color: var(--text-primary);
+                margin-bottom: var(--space-sm);
             }}
             .signal-badge {{
-                font-size: 1.2rem;
-                padding: 15px 25px;
-                border-radius: 25px;
+                display: inline-block;
+                font-size: 0.875rem;
+                padding: var(--space-sm) var(--space-lg);
+                border-radius: var(--radius-xl);
                 font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
             }}
             .stats-grid {{
                 display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-                gap: 20px;
-                margin-top: 30px;
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: var(--space-lg);
+                margin-top: var(--space-xl);
             }}
             .stat-card {{
-                background: #f8f9fa;
-                padding: 20px;
-                border-radius: 10px;
+                background: var(--bg-tertiary);
+                border: 1px solid var(--border-primary);
+                border-radius: var(--radius-lg);
+                padding: var(--space-lg);
                 text-align: center;
-                border: 1px solid #e9ecef;
+                transition: all var(--transition-normal);
             }}
             
             .price-display-card {{
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                border-radius: 20px;
-                padding: 30px;
-                color: white;
-                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+                background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+                border: 1px solid var(--border-primary);
+                border-radius: var(--radius-2xl);
+                padding: var(--space-xl);
+                color: var(--text-primary);
+                box-shadow: var(--shadow-xl);
                 position: relative;
                 overflow: hidden;
             }}
@@ -327,7 +425,7 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
                 left: -50%;
                 width: 200%;
                 height: 200%;
-                background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+                background: radial-gradient(circle, rgba(0, 212, 170, 0.1) 0%, transparent 70%);
                 animation: rotate 20s linear infinite;
             }}
             
@@ -337,34 +435,34 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
             }}
             
             .price-info h3 {{
-                color: white;
+                color: var(--text-primary);
                 font-weight: 600;
-                margin-bottom: 15px;
+                margin-bottom: var(--space-md);
             }}
             
             .current-price {{
-                margin: 20px 0;
+                margin: var(--space-xl) 0;
             }}
             
             .price-value {{
-                font-size: 3rem;
+                font-size: 2rem;
                 font-weight: 700;
-                color: #fff;
+                color: var(--text-primary);
                 text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
                 display: block;
-                margin-bottom: 5px;
+                margin-bottom: var(--space-sm);
             }}
             
             .price-symbol {{
-                font-size: 1.2rem;
-                color: rgba(255, 255, 255, 0.8);
+                font-size: 1rem;
+                color: var(--text-accent);
                 font-weight: 500;
             }}
             
             .price-time {{
                 font-size: 0.9rem;
-                color: rgba(255, 255, 255, 0.7);
-                margin-top: 10px;
+                color: var(--text-muted);
+                margin-top: var(--space-sm);
             }}
             
             .price-icon {{
@@ -384,7 +482,7 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
             
             /* Search Container Styles */
             .search-container {{
-                margin-bottom: 20px;
+                margin-bottom: var(--space-xl);
                 display: block !important;
                 visibility: visible !important;
                 opacity: 1 !important;
@@ -421,7 +519,7 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
             .search-result-item {{
                 background: rgba(255, 255, 255, 0.1);
                 border-radius: 8px;
-                padding: 10px 15px;
+                padding: var(--space-sm) var(--space-md);
                 margin: 5px 0;
                 cursor: pointer;
                 transition: all 0.3s ease;

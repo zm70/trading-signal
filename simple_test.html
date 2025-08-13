@@ -1,28 +1,252 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Simple WebSocket Test</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Trading Signals - Modern Design Preview</title>
+    
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link href="./main.css" rel="stylesheet">
 </head>
 <body>
-    <h1>WebSocket Test</h1>
-    <div id="output"></div>
-    
-    <script>
-        console.log('Basic script loaded');
-        document.getElementById('output').innerHTML = 'Basic script loaded at: ' + new Date().toLocaleTimeString();
+    <!-- Mobile Menu Toggle -->
+    <div class="mobile-menu-toggle d-md-none">
+        <button class="btn btn-primary" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h3>Cryptocurrencies</h3>
+            
+            <!-- Search Box -->
+            <div class="search-container">
+                <div class="input-group">
+                    <input type="text" id="currencySearch" class="form-control" 
+                           placeholder="Search currency..." 
+                           aria-label="Search cryptocurrencies">
+                    <button class="btn" type="button">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="currency-list">
+                <div class="currency-item active">
+                    <i class="fas fa-coins"></i>
+                    <span>BTC</span>
+                </div>
+                <div class="currency-item">
+                    <i class="fas fa-coins"></i>
+                    <span>ETH</span>
+                </div>
+                <div class="currency-item">
+                    <i class="fas fa-coins"></i>
+                    <span>BNB</span>
+                </div>
+                <div class="currency-item">
+                    <i class="fas fa-coins"></i>
+                    <span>ADA</span>
+                </div>
+                <div class="currency-item">
+                    <i class="fas fa-coins"></i>
+                    <span>SOL</span>
+                </div>
+                <div class="currency-item">
+                    <i class="fas fa-coins"></i>
+                    <span>DOT</span>
+                </div>
+            </div>
+        </div>
         
-        // Test if we can load the WebSocket script
-        const script = document.createElement('script');
-        script.src = '/static/js/websocket-price.js';
-        script.onload = function() {
-            console.log('WebSocket script loaded successfully');
-            document.getElementById('output').innerHTML += '<br>WebSocket script loaded at: ' + new Date().toLocaleTimeString();
-        };
-        script.onerror = function() {
-            console.error('Failed to load WebSocket script');
-            document.getElementById('output').innerHTML += '<br>Failed to load WebSocket script at: ' + new Date().toLocaleTimeString();
-        };
-        document.head.appendChild(script);
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="crypto-header">
+                <h1><i class="fas fa-chart-area me-3"></i>Crypto Trading Signals</h1>
+                <p>Advanced Technical Analysis and AI-Powered Trading Signals</p>
+            </div>
+
+            <div class="welcome-card">
+                <div class="text-center mb-4">
+                    <i class="fas fa-chart-line"></i>
+                    <h2>Welcome to Crypto Trading Signals</h2>
+                    <p class="lead">Get real-time RSI and MACD analysis for popular cryptocurrencies with professional-grade insights</p>
+                </div>
+                
+                <!-- Real-time Price Display -->
+                <div class="price-section">
+                    <h4 class="text-center mb-3">
+                        <i class="fas fa-dollar-sign me-2"></i>
+                        Live Cryptocurrency Prices
+                    </h4>
+                    <div class="price-grid" id="price-grid">
+                        <div class="price-card">
+                            <div class="price-symbol">BTC</div>
+                            <div class="price-value">$43,250.75</div>
+                            <div class="price-change positive">+2.45%</div>
+                        </div>
+                        <div class="price-card">
+                            <div class="price-symbol">ETH</div>
+                            <div class="price-value">$2,650.30</div>
+                            <div class="price-change positive">+1.87%</div>
+                        </div>
+                        <div class="price-card">
+                            <div class="price-symbol">BNB</div>
+                            <div class="price-value">$312.45</div>
+                            <div class="price-change negative">-0.92%</div>
+                        </div>
+                        <div class="price-card">
+                            <div class="price-symbol">ADA</div>
+                            <div class="price-value">$0.4850</div>
+                            <div class="price-change positive">+3.21%</div>
+                        </div>
+                    </div>
+                    <div class="text-center mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>
+                            Last updated: <span id="last-updated-time">Just now</span>
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h5>Advanced RSI & MACD</h5>
+                    <p>Professional-grade technical analysis with real-time Relative Strength Index and MACD calculations</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h5>AI-Powered Signals</h5>
+                    <p>Intelligent signal combination with confidence scoring and machine learning insights</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h5>Multi-Timeframe Analysis</h5>
+                    <p>Comprehensive analysis across 1m, 5m, 15m, 1h, 4h, and daily chart intervals</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <h5>Major Cryptocurrencies</h5>
+                    <p>Coverage of top-tier cryptocurrencies including BTC, ETH, BNB, ADA, and emerging tokens</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h5>Responsive Design</h5>
+                    <p>Optimized for all devices with seamless experience across desktop, tablet, and mobile</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h5>Real-time Updates</h5>
+                    <p>Live price feeds and instant signal updates via WebSocket technology</p>
+                </div>
+            </div>
+
+            <!-- Sample Signal Card -->
+            <div class="signal-card">
+                <h4 class="text-center mb-3">
+                    <i class="fas fa-chart-line me-2"></i>Sample RSI Analysis
+                </h4>
+                <div class="rsi-display">
+                    <div class="rsi-value">65.8</div>
+                    <div class="rsi-label">RSI Value</div>
+                </div>
+                
+                <div class="text-center mb-3">
+                    <span class="badge bg-success signal-badge">
+                        <i class="fas fa-arrow-up me-2"></i>
+                        Bullish
+                    </span>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">BTC</div>
+                        <div class="stat-label">Symbol</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">1H</div>
+                        <div class="stat-label">Timeframe</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">100</div>
+                        <div class="stat-label">Data Points</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">Now</div>
+                        <div class="stat-label">Last Updated</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Getting Started:</strong> Select a cryptocurrency from the sidebar to begin your analysis journey
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mobile Sidebar Toggle Script -->
+    <script>
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        });
+        
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.getElementById('sidebarToggle');
+            
+            if (window.innerWidth <= 768 && 
+                !sidebar.contains(event.target) && 
+                !toggle.contains(event.target)) {
+                sidebar.classList.remove('open');
+            }
+        });
+        
+        // Update time every second
+        setInterval(function() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            const lastUpdatedElement = document.getElementById('last-updated-time');
+            if (lastUpdatedElement) {
+                lastUpdatedElement.textContent = timeString;
+            }
+        }, 1000);
     </script>
 </body>
 </html>
