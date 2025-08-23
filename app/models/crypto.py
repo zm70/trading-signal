@@ -73,10 +73,28 @@ class MACDAnalysis(BaseModel):
     momentum: str = Field(..., description="Momentum description (bullish/bearish/neutral)")
 
 
+class MovingAverageAnalysis(BaseModel):
+    """Moving Average analysis results."""
+    sma_20: float = Field(..., description="Simple Moving Average 20-period")
+    sma_50: float = Field(..., description="Simple Moving Average 50-period")
+    ema_12: float = Field(..., description="Exponential Moving Average 12-period")
+    ema_26: float = Field(..., description="Exponential Moving Average 26-period")
+    current_price: float = Field(..., description="Current price")
+    signal: SignalType = Field(..., description="Trading signal")
+    signal_text: str = Field(..., description="Human readable signal")
+    price_above_sma20: bool = Field(..., description="Whether price is above SMA 20")
+    price_above_sma50: bool = Field(..., description="Whether price is above SMA 50")
+    sma20_above_sma50: bool = Field(..., description="Whether SMA 20 is above SMA 50")
+    golden_cross: bool = Field(..., description="Whether golden cross occurred (SMA 20 above SMA 50)")
+    death_cross: bool = Field(..., description="Whether death cross occurred (SMA 20 below SMA 50)")
+    trend: str = Field(..., description="Trend description (bullish/bearish/neutral)")
+
+
 class CombinedAnalysis(BaseModel):
-    """Combined RSI and MACD analysis."""
+    """Combined RSI, MACD, and Moving Average analysis."""
     rsi_analysis: RSIAnalysis = Field(..., description="RSI analysis results")
     macd_analysis: MACDAnalysis = Field(..., description="MACD analysis results")
+    ma_analysis: MovingAverageAnalysis = Field(..., description="Moving Average analysis results")
     combined_signal: SignalType = Field(..., description="Combined trading signal")
     signal_strength: str = Field(..., description="Signal strength description")
     confidence_score: float = Field(..., description="Confidence score (0-100)")
@@ -88,6 +106,7 @@ class CryptoAnalysis(BaseModel):
     timeframe: Timeframe = Field(..., description="Analysis timeframe")
     rsi_analysis: RSIAnalysis = Field(..., description="RSI analysis results")
     macd_analysis: MACDAnalysis = Field(..., description="MACD analysis results")
+    ma_analysis: MovingAverageAnalysis = Field(..., description="Moving Average analysis results")
     combined_analysis: CombinedAnalysis = Field(..., description="Combined analysis results")
     kline_count: int = Field(..., description="Number of klines analyzed")
     last_updated: datetime = Field(default_factory=datetime.utcnow, description="Last update time")

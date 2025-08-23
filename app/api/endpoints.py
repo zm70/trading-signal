@@ -578,7 +578,7 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
                 <div class="col-md-9 col-lg-10 main-content">
                     <div class="crypto-header text-center mb-4">
                         <h1><i class="fas fa-chart-area me-3"></i>{analysis.symbol} Trading Signal</h1>
-                        <p>Technical Analysis and Trading Signals based on RSI & MACD</p>
+                        <p>Technical Analysis and Trading Signals based on RSI, MACD & Moving Averages</p>
                     </div>
                     
                     <!-- Real-time Price Display -->
@@ -619,21 +619,23 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
                     <div class="row">
                     <!-- RSI Analysis Section -->
 
-                    <div class="signal-card mb-4 col-md-6">
+                    <div class="signal-card mb-4 col-md-3">
                         <h4 class="text-center mb-3">
                             <i class="fas fa-chart-line me-2 text-primary"></i>RSI Analysis
                         </h4>
                         <div class="rsi-display">
+                            <div class="text-muted1">RSI Value</div>
                             <div class="rsi-value">{analysis.rsi_analysis.value:.2f}</div>
-                            <div class="text-muted">RSI Value</div>
                         </div>
                         
+                        <!--
                         <div class="text-center mb-3">
                             <span class="badge bg-{rsi_color} signal-badge">
                                 <i class="fas fa-{'arrow-up' if analysis.rsi_analysis.signal.value == 'buy' else 'arrow-down' if analysis.rsi_analysis.signal.value == 'sell' else 'minus'} me-2"></i>
                                 {analysis.rsi_analysis.signal.value.upper()}
                             </span>
                         </div>
+                        -->
                         
                         <div class="stats-grid">
                             <div class="stat-card">
@@ -648,38 +650,40 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
                     </div>
                     
                     <!-- MACD Analysis Section -->
-                    <div class="signal-card mb-4 col-md-6">
+                    <div class="signal-card mb-4 col-md-4">
                         <h4 class="text-center mb-3">
                             <i class="fas fa-chart-bar me-2 text-success"></i>MACD Analysis
-                        </h4>
+                        </h4>aer7
                         <div class="macd-display">
                             <div class="row">
                                 <div class="col-md-4">
                                     <div class="text-center p-3">
+                                        <div class="text-muted1">MACD Line</div>
                                         <div class="macd-value">{analysis.macd_analysis.macd_line:.4f}</div>
-                                        <div class="text-muted">MACD Line</div>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="text-center p-3">
+                                        <div class="text-muted1">Signal Line</div>
                                         <div class="macd-value">{analysis.macd_analysis.signal_line:.4f}</div>
-                                        <div class="text-muted">Signal Line</div>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="text-center p-3">
+                                        <div class="text-muted1">Histogram</div>
                                         <div class="macd-value {'text-success' if analysis.macd_analysis.histogram >= 0 else 'text-danger'}">{analysis.macd_analysis.histogram:.4f}</div>
-                                        <div class="text-muted">Histogram</div>
                                     </div>
                                 </div>
                             </div>
                             
+                            <!--
                             <div class="text-center mt-3">
                                 <span class="badge bg-{macd_color} signal-badge">
                                     <i class="fas fa-chart-bar me-2"></i>
                                     {analysis.macd_analysis.signal.value.upper()}
                                 </span>
                             </div>
+                            -->
                             
                             <div class="stats-grid mt-3">
                                 <div class="stat-card">
@@ -702,6 +706,69 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
                         </div>
                     </div>
 
+                    <!-- Moving Average Analysis Section -->
+                    <div class="signal-card mb-4 col-md-5">
+                        <h4 class="text-center mb-3">
+                            <i class="fas fa-chart-line me-2 text-info"></i>Moving Average Analysis
+                        </h4>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="text-center p-3">
+                                    <div class="text-muted1">SMA 20</div>
+                                    <div class="macd-value">{analysis.ma_analysis.sma_20:.4f}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-center p-3">
+                                    <div class="text-muted1">SMA 50</div>
+                                    <div class="macd-value">{analysis.ma_analysis.sma_50:.4f}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-center p-3">
+                                    <div class="text-muted1">EMA 12</div>
+                                    <div class="macd-value">{analysis.ma_analysis.ema_12:.4f}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-center p-3">
+                                    <div class="text-muted1">EMA 26</div>
+                                    <div class="macd-value">{analysis.ma_analysis.ema_26:.4f}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 
+                        <div class="text-center mt-3">
+                            <span class="badge bg-{_get_signal_color(analysis.ma_analysis.signal.value)} signal-badge">
+                                <i class="fas fa-chart-line me-2"></i>
+                                {analysis.ma_analysis.signal.value.upper()}
+                            </span>
+                        </div>
+                        -->
+                        
+                        <div class="stats-grid mt-3">
+                            <div class="stat-card">
+                                <div class="stat-value">{'Yes' if analysis.ma_analysis.price_above_sma20 else 'No'}</div>
+                                <div class="stat-label">Price > SMA20</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">{'Yes' if analysis.ma_analysis.price_above_sma50 else 'No'}</div>
+                                <div class="stat-label">Price > SMA50</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">{'Yes' if analysis.ma_analysis.golden_cross else 'No'}</div>
+                                <div class="stat-label">Golden Cross</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">{'Yes' if analysis.ma_analysis.death_cross else 'No'}</div>
+                                <div class="stat-label">Death Cross</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">{analysis.ma_analysis.trend.title()}</div>
+                                <div class="stat-label">Trend</div>
+                            </div>
+                        </div>
                     </div>
                     
                     <!-- Combined Analysis Section -->
@@ -777,6 +844,7 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
         <script src="/static/js/components/search.js"></script>
         <script src="/static/js/components/sidebar.js"></script>
         <script src="/static/js/components/signal-card.js"></script>
+        <script src="/static/js/components/ma-analysis.js"></script>
         
         <!-- WebSocket Script for Real-time Price Updates -->
         <script src="/static/js/websocket-price.js"></script>

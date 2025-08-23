@@ -59,6 +59,10 @@ class CryptoApp {
         if (typeof sidebar !== 'undefined') {
             this.components.sidebar = sidebar;
         }
+        
+        if (typeof maAnalysis !== 'undefined') {
+            this.components.maAnalysis = maAnalysis;
+        }
     }
 
     // Setup global event listeners

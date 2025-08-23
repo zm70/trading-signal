@@ -744,6 +744,10 @@ p {
     color: var(--text-muted);
 }
 
+.text-muted1 {
+    color: wheat;
+}
+
 /* Timeframe Styles */
 .timeframe-list {
     max-height: 300px;

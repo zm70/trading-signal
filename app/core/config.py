@@ -36,6 +36,12 @@ class Settings(BaseSettings):
     macd_buy_threshold: float = 0.0
     macd_sell_threshold: float = 0.0
     
+    # Moving Average settings
+    sma_short_period: int = 20
+    sma_long_period: int = 50
+    ema_short_period: int = 12
+    ema_long_period: int = 26
+    
     # Supported timeframes
     supported_timeframes: List[str] = ["1m", "5m", "15m", "1h", "4h", "1d"]
     

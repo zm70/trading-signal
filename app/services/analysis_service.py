@@ -5,7 +5,7 @@ import pandas as pd
 import ta
 import logging
 from typing import List
-from app.models.crypto import RSIAnalysis, MACDAnalysis, CombinedAnalysis, SignalType, Timeframe, CryptoAnalysis
+from app.models.crypto import RSIAnalysis, MACDAnalysis, CombinedAnalysis, SignalType, Timeframe, CryptoAnalysis, MovingAverageAnalysis
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -25,6 +25,12 @@ class AnalysisService:
         self.macd_signal_period = settings.macd_signal_period
         self.macd_buy_threshold = settings.macd_buy_threshold
         self.macd_sell_threshold = settings.macd_sell_threshold
+        
+        # Moving Average configuration
+        self.sma_short_period = settings.sma_short_period
+        self.sma_long_period = settings.sma_long_period
+        self.ema_short_period = settings.ema_short_period
+        self.ema_long_period = settings.ema_long_period
     
     def calculate_rsi(self, prices: List[float], window: int = None) -> float:
         """
@@ -121,6 +127,63 @@ class AnalysisService:
             logger.error(f"Error calculating MACD: {str(e)}")
             raise
     
+    def calculate_moving_averages(self, prices: List[float]) -> tuple:
+        """
+        Calculate Simple and Exponential Moving Averages.
+        
+        Args:
+            prices: List of close prices
+            
+        Returns:
+            Tuple of (sma_20, sma_50, ema_12, ema_26)
+            
+        Raises:
+            ValueError: If insufficient data for calculation
+        """
+        if not prices:
+            raise ValueError("Price list cannot be empty")
+        
+        min_required = max(self.sma_long_period, self.ema_long_period)
+        if len(prices) < min_required:
+            raise ValueError(f"Insufficient data. Need at least {min_required} prices")
+        
+        try:
+            series = pd.Series(prices)
+            
+            # Calculate Simple Moving Averages
+            sma_20 = series.rolling(window=self.sma_short_period).mean().iloc[-1]
+            sma_50 = series.rolling(window=self.sma_long_period).mean().iloc[-1]
+            
+            # Calculate Exponential Moving Averages
+            ema_12 = series.ewm(span=self.ema_short_period).mean().iloc[-1]
+            ema_26 = series.ewm(span=self.ema_long_period).mean().iloc[-1]
+            
+            # Handle NaN values
+            if pd.isna(sma_20) or pd.isna(sma_50) or pd.isna(ema_12) or pd.isna(ema_26):
+                logger.warning("Moving Average calculation resulted in NaN, using last valid values")
+                
+                # Get last valid values
+                sma_20_values = series.rolling(window=self.sma_short_period).mean().dropna()
+                sma_50_values = series.rolling(window=self.sma_long_period).mean().dropna()
+                ema_12_values = series.ewm(span=self.ema_short_period).mean().dropna()
+                ema_26_values = series.ewm(span=self.ema_long_period).mean().dropna()
+                
+                if not sma_20_values.empty:
+                    sma_20 = sma_20_values.iloc[-1]
+                if not sma_50_values.empty:
+                    sma_50 = sma_50_values.iloc[-1]
+                if not ema_12_values.empty:
+                    ema_12 = ema_12_values.iloc[-1]
+                if not ema_26_values.empty:
+                    ema_26 = ema_26_values.iloc[-1]
+            
+            logger.info(f"Moving Averages calculated: SMA20={sma_20:.4f}, SMA50={sma_50:.4f}, EMA12={ema_12:.4f}, EMA26={ema_26:.4f}")
+            return float(sma_20), float(sma_50), float(ema_12), float(ema_26)
+            
+        except Exception as e:
+            logger.error(f"Error calculating Moving Averages: {str(e)}")
+            raise
+    
     def generate_signal(self, rsi_value: float) -> RSIAnalysis:
         """
         Generate trading signal based on RSI value.
@@ -208,13 +271,103 @@ class AnalysisService:
             logger.error(f"Error generating MACD signal: {str(e)}")
             raise
     
-    def generate_combined_analysis(self, rsi_analysis: RSIAnalysis, macd_analysis: MACDAnalysis) -> CombinedAnalysis:
+    def generate_moving_average_signal(self, sma_20: float, sma_50: float, ema_12: float, ema_26: float, current_price: float) -> MovingAverageAnalysis:
         """
-        Generate combined analysis from RSI and MACD.
+        Generate trading signal based on Moving Average values.
+        
+        Args:
+            sma_20: 20-period Simple Moving Average
+            sma_50: 50-period Simple Moving Average
+            ema_12: 12-period Exponential Moving Average
+            ema_26: 26-period Exponential Moving Average
+            current_price: Current price
+            
+        Returns:
+            MovingAverageAnalysis object with signal information
+        """
+        try:
+            # Determine price position relative to moving averages
+            price_above_sma20 = current_price > sma_20
+            price_above_sma50 = current_price > sma_50
+            sma20_above_sma50 = sma_20 > sma_50
+            
+            # Determine golden cross and death cross
+            golden_cross = sma20_above_sma50
+            death_cross = not sma20_above_sma50
+            
+            # Determine trend
+            if price_above_sma20 and price_above_sma50 and sma20_above_sma50:
+                trend = "bullish"
+                signal = SignalType.BUY
+                signal_text = f"Buy signal (Strong uptrend: Price above both SMAs, Golden Cross)"
+            elif price_above_sma20 and price_above_sma50:
+                trend = "bullish"
+                signal = SignalType.BUY
+                signal_text = f"Buy signal (Uptrend: Price above both SMAs)"
+            elif price_above_sma20:
+                # Price above SMA20 but below SMA50 - check EMA for trend
+                if ema_12 > ema_26:
+                    trend = "bullish"
+                    signal = SignalType.BUY
+                    signal_text = f"Buy signal (Mixed SMAs but bullish EMA: Price above SMA20, below SMA50)"
+                else:
+                    trend = "bearish"
+                    signal = SignalType.SELL
+                    signal_text = f"Sell signal (Mixed SMAs and bearish EMA: Price above SMA20, below SMA50)"
+            elif price_above_sma50:
+                # Price below SMA20 but above SMA50 - check EMA for trend
+                if ema_12 > ema_26:
+                    trend = "bullish"
+                    signal = SignalType.BUY
+                    signal_text = f"Buy signal (Mixed SMAs but bullish EMA: Price below SMA20, above SMA50)"
+                else:
+                    trend = "bearish"
+                    signal = SignalType.SELL
+                    signal_text = f"Sell signal (Mixed SMAs and bearish EMA: Price below SMA20, above SMA50)"
+            else:
+                trend = "bearish"
+                signal = SignalType.SELL
+                signal_text = f"Sell signal (Downtrend: Price below both SMAs)"
+            
+            # Adjust signal based on EMA crossovers (only if still HOLD)
+            if ema_12 > ema_26 and signal == SignalType.HOLD:
+                signal = SignalType.BUY
+                signal_text += " (EMA12 above EMA26)"
+            elif ema_12 < ema_26 and signal == SignalType.HOLD:
+                signal = SignalType.SELL
+                signal_text += " (EMA12 below EMA26)"
+            
+            analysis = MovingAverageAnalysis(
+                sma_20=sma_20,
+                sma_50=sma_50,
+                ema_12=ema_12,
+                ema_26=ema_26,
+                current_price=current_price,
+                signal=signal,
+                signal_text=signal_text,
+                price_above_sma20=price_above_sma20,
+                price_above_sma50=price_above_sma50,
+                sma20_above_sma50=sma20_above_sma50,
+                golden_cross=golden_cross,
+                death_cross=death_cross,
+                trend=trend
+            )
+            
+            logger.info(f"Moving Average signal generated: {signal.value} - {signal_text}")
+            return analysis
+            
+        except Exception as e:
+            logger.error(f"Error generating Moving Average signal: {str(e)}")
+            raise
+    
+    def generate_combined_analysis(self, rsi_analysis: RSIAnalysis, macd_analysis: MACDAnalysis, ma_analysis: MovingAverageAnalysis) -> CombinedAnalysis:
+        """
+        Generate combined analysis from RSI, MACD, and Moving Averages.
         
         Args:
             rsi_analysis: RSI analysis results
             macd_analysis: MACD analysis results
+            ma_analysis: Moving Average analysis results
             
         Returns:
             CombinedAnalysis object
@@ -223,44 +376,56 @@ class AnalysisService:
             # Determine combined signal
             rsi_signal = rsi_analysis.signal
             macd_signal = macd_analysis.signal
+            ma_signal = ma_analysis.signal
             
             # Calculate confidence score
             confidence_score = 0.0
             
-            # RSI contribution (40%)
+            # RSI contribution (30%)
             if rsi_signal == SignalType.BUY:
-                confidence_score += 40
+                confidence_score += 30
             elif rsi_signal == SignalType.SELL:
-                confidence_score += 40
+                confidence_score += 30
             else:
-                confidence_score += 20
+                confidence_score += 15
             
-            # MACD contribution (40%)
+            # MACD contribution (30%)
             if macd_signal == SignalType.BUY:
-                confidence_score += 40
+                confidence_score += 30
             elif macd_signal == SignalType.SELL:
-                confidence_score += 40
+                confidence_score += 30
             else:
-                confidence_score += 20
+                confidence_score += 15
             
-            # Momentum alignment (20%)
-            if (rsi_signal == SignalType.BUY and macd_analysis.momentum == "bullish") or \
-               (rsi_signal == SignalType.SELL and macd_analysis.momentum == "bearish"):
-                confidence_score += 20
+            # Moving Average contribution (30%)
+            if ma_signal == SignalType.BUY:
+                confidence_score += 30
+            elif ma_signal == SignalType.SELL:
+                confidence_score += 30
+            else:
+                confidence_score += 15
+            
+            # Trend alignment bonus (10%)
+            if (rsi_signal == SignalType.BUY and macd_analysis.momentum == "bullish" and ma_analysis.trend == "bullish") or \
+               (rsi_signal == SignalType.SELL and macd_analysis.momentum == "bearish" and ma_analysis.trend == "bearish"):
+                confidence_score += 10
             
             # Determine combined signal
-            if confidence_score >= 70:
-                if rsi_signal == SignalType.BUY and macd_signal == SignalType.BUY:
+            if confidence_score >= 80:
+                if rsi_signal == SignalType.BUY and macd_signal == SignalType.BUY and ma_signal == SignalType.BUY:
                     combined_signal = SignalType.BUY
                     signal_strength = "Strong Buy"
-                elif rsi_signal == SignalType.SELL and macd_signal == SignalType.SELL:
+                elif rsi_signal == SignalType.SELL and macd_signal == SignalType.SELL and ma_signal == SignalType.SELL:
                     combined_signal = SignalType.SELL
                     signal_strength = "Strong Sell"
                 else:
-                    combined_signal = rsi_signal if rsi_signal != SignalType.HOLD else macd_signal
-                    signal_strength = "Moderate"
-            elif confidence_score >= 50:
-                combined_signal = rsi_signal if rsi_signal != SignalType.HOLD else macd_signal
+                    combined_signal = rsi_signal if rsi_signal != SignalType.HOLD else (macd_signal if macd_signal != SignalType.HOLD else ma_signal)
+                    signal_strength = "Strong"
+            elif confidence_score >= 60:
+                combined_signal = rsi_signal if rsi_signal != SignalType.HOLD else (macd_signal if macd_signal != SignalType.HOLD else ma_signal)
+                signal_strength = "Moderate"
+            elif confidence_score >= 40:
+                combined_signal = rsi_signal if rsi_signal != SignalType.HOLD else (macd_signal if macd_signal != SignalType.HOLD else ma_signal)
                 signal_strength = "Weak"
             else:
                 combined_signal = SignalType.HOLD
@@ -269,6 +434,7 @@ class AnalysisService:
             analysis = CombinedAnalysis(
                 rsi_analysis=rsi_analysis,
                 macd_analysis=macd_analysis,
+                ma_analysis=ma_analysis,
                 combined_signal=combined_signal,
                 signal_strength=signal_strength,
                 confidence_score=confidence_score
@@ -309,8 +475,13 @@ class AnalysisService:
             macd_line, signal_line, histogram = self.calculate_macd(prices)
             macd_analysis = self.generate_macd_signal(macd_line, signal_line, histogram)
             
+            # Calculate Moving Averages
+            sma_20, sma_50, ema_12, ema_26 = self.calculate_moving_averages(prices)
+            current_price = prices[-1] if prices else 0.0
+            ma_analysis = self.generate_moving_average_signal(sma_20, sma_50, ema_12, ema_26, current_price)
+            
             # Generate combined analysis
-            combined_analysis = self.generate_combined_analysis(rsi_analysis, macd_analysis)
+            combined_analysis = self.generate_combined_analysis(rsi_analysis, macd_analysis, ma_analysis)
             
             # Create complete analysis result
             analysis = CryptoAnalysis(
@@ -318,11 +489,12 @@ class AnalysisService:
                 timeframe=timeframe,
                 rsi_analysis=rsi_analysis,
                 macd_analysis=macd_analysis,
+                ma_analysis=ma_analysis,
                 combined_analysis=combined_analysis,
                 kline_count=len(prices)
             )
             
-            logger.info(f"Analysis completed for {symbol}: RSI={rsi_value:.2f}, MACD={macd_line:.4f}, Combined Signal={combined_analysis.combined_signal.value}")
+            logger.info(f"Analysis completed for {symbol}: RSI={rsi_value:.2f}, MACD={macd_line:.4f}, MA Signal={ma_analysis.signal.value}, Combined Signal={combined_analysis.combined_signal.value}")
             return analysis
             
         except Exception as e:

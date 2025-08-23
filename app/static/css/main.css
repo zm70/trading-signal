@@ -609,6 +609,211 @@ p {
     font-weight: 500;
 }
 
+/* Moving Average Display */
+.ma-display {
+    background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl);
+    margin: var(--space-lg) 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.ma-display::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+    animation: rotate 25s linear infinite;
+}
+
+.ma-value-card {
+    text-align: center;
+    padding: var(--space-lg);
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+}
+
+.ma-value-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--secondary);
+    box-shadow: var(--shadow-md);
+}
+
+.ma-value-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.ma-value-card:hover::before {
+    left: 100%;
+}
+
+.ma-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+    position: relative;
+    z-index: 1;
+}
+
+.ma-label {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    position: relative;
+    z-index: 1;
+}
+
+/* Moving Average Trend Indicators */
+.trend-indicator {
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+}
+
+.trend-indicator.bullish {
+    color: var(--success);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.trend-indicator.bearish {
+    color: var(--error);
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.trend-indicator.neutral {
+    color: var(--warning);
+    background: rgba(245, 158, 11, 0.1);
+}
+
+.trend-indicator:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Moving Average Crossovers */
+.crossover-indicator {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.crossover-indicator.golden {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--success);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.crossover-indicator.death {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--error);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* Moving Average Tooltips */
+.ma-tooltip {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    font-size: 0.75rem;
+    z-index: 1000;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: var(--shadow-lg);
+    max-width: 250px;
+    line-height: 1.4;
+}
+
+/* Moving Average Notifications */
+.ma-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: var(--space-md) var(--space-lg);
+    border-radius: var(--radius-lg);
+    color: white;
+    font-weight: 500;
+    z-index: 1001;
+    max-width: 300px;
+    box-shadow: var(--shadow-xl);
+    animation: slideInRight 0.3s ease;
+}
+
+.ma-notification-info {
+    background: var(--secondary);
+}
+
+.ma-notification-success {
+    background: var(--success);
+}
+
+.ma-notification-warning {
+    background: var(--warning);
+}
+
+/* Moving Average Price Position Indicators */
+.price-position-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: var(--space-xs);
+}
+
+.price-position-indicator.above {
+    background: var(--success);
+}
+
+.price-position-indicator.below {
+    background: var(--error);
+}
+
+/* Moving Average Chart Container */
+.ma-chart-container {
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    margin: var(--space-lg) 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.ma-chart-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--secondary), var(--primary));
+}
+
 /* Combined Analysis Display */
 .combined-analysis-display {
     background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
