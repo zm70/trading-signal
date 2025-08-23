@@ -7,9 +7,10 @@ from typing import List, Optional
 import logging
 import json
 
-from app.models.crypto import CryptoAnalysis, Timeframe, SearchResult
+from app.models.crypto import CryptoAnalysis, Timeframe, SearchResult, EnhancedCombinedAnalysis
 from app.services.binance_service import BinanceService
 from app.services.analysis_service import AnalysisService
+from app.services.enhanced_analysis_service import EnhancedAnalysisService
 from app.services.websocket_service import websocket_service
 from app.core.config import settings
 from app.core.exceptions import BinanceAPIError, SymbolNotFoundError, AnalysisError
@@ -81,14 +82,16 @@ async def crypto_analysis(
             # Get current real-time price
             current_price = await binance_service.get_current_price(full_symbol)
             
-            # Perform analysis
-            analysis_service = AnalysisService()
-            analysis = analysis_service.analyze_cryptocurrency(prices, symbol, timeframe)
+            # Perform enhanced analysis (technical + fundamental)
+            enhanced_service = EnhancedAnalysisService()
+            enhanced_analysis = await enhanced_service.analyze_cryptocurrency_enhanced(
+                prices, symbol, timeframe.value
+            )
             
-            logger.info(f"Analysis completed for {symbol}: RSI={analysis.rsi_analysis.value:.2f}, MACD={analysis.macd_analysis.macd_line:.4f}")
+            logger.info(f"Enhanced analysis completed for {symbol}: Technical={enhanced_analysis.technical_analysis.combined_signal}, Fundamental={enhanced_analysis.fundamental_analysis.signal}")
             
-            # Generate HTML directly with both RSI and MACD
-            return _generate_html_response(analysis, settings, current_price)
+            # Generate HTML with enhanced analysis
+            return _generate_enhanced_html_response(enhanced_analysis, settings, current_price)
             
     except SymbolNotFoundError as e:
         logger.error(f"Symbol not found: {symbol}")
@@ -851,6 +854,559 @@ def _generate_html_response(analysis: CryptoAnalysis, settings, current_price: f
         
         <!-- Main App Script -->
         <script src="/static/js/main.js"></script>
+    </body>
+    </html>
+    """
+    
+    return HTMLResponse(content=html_content)
+
+
+def _generate_enhanced_html_response(enhanced_analysis: EnhancedCombinedAnalysis, settings, current_price: float) -> HTMLResponse:
+    """Generate HTML response with enhanced analysis including fundamental factors."""
+    
+    # Get signal colors
+    technical = enhanced_analysis.technical_analysis
+    fundamental = enhanced_analysis.fundamental_analysis
+    
+    rsi_color = _get_signal_color(technical.rsi_analysis.signal.value)
+    macd_color = _get_signal_color(technical.macd_analysis.signal.value)
+    ma_color = _get_signal_color(technical.ma_analysis.signal.value)
+    fundamental_color = _get_signal_color(fundamental.signal.value)
+    combined_color = _get_signal_color(enhanced_analysis.combined_signal.value)
+    
+    # Generate currency list HTML
+    currency_list_html = ""
+    for crypto in settings.popular_cryptos:
+        active_class = "active" if crypto == technical.rsi_analysis.signal.value else ""
+        currency_list_html += f"""
+            <div class="currency-item {active_class}" onclick="window.location.href='/{crypto}'">
+                <i class="fas fa-coins me-2"></i>
+                {crypto}
+            </div>
+        """
+    
+    # Format fundamental data
+    fundamental_data = fundamental.fundamental_data
+    market_cap_str = f"${fundamental_data.market_cap:,.0f}" if fundamental_data.market_cap else "N/A"
+    volume_str = f"${fundamental_data.volume_24h:,.0f}" if fundamental_data.volume_24h else "N/A"
+    price_change_24h_str = f"{fundamental_data.price_change_24h:+.2f}%" if fundamental_data.price_change_24h else "N/A"
+    price_change_7d_str = f"{fundamental_data.price_change_7d:+.2f}%" if fundamental_data.price_change_7d else "N/A"
+    
+    # Format social metrics
+    social_metrics = fundamental.social_metrics
+    twitter_followers_str = f"{social_metrics.twitter_followers:,}" if social_metrics and social_metrics.twitter_followers else "N/A"
+    reddit_subscribers_str = f"{social_metrics.reddit_subscribers:,}" if social_metrics and social_metrics.reddit_subscribers else "N/A"
+    
+    # Format on-chain metrics
+    on_chain_metrics = fundamental.on_chain_metrics
+    active_addresses_str = f"{on_chain_metrics.active_addresses:,}" if on_chain_metrics and on_chain_metrics.active_addresses else "N/A"
+    transaction_count_str = f"{on_chain_metrics.transaction_count:,}" if on_chain_metrics and on_chain_metrics.transaction_count else "N/A"
+    
+    html_content = f"""
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CoinPulse | Enhanced Analysis</title>
+        <!-- Modern Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+        <style>
+            /* CSS Variables for consistent theming */
+            :root {{
+                /* Primary Colors - Crypto/Fintech inspired */
+                --primary: #00d4aa;
+                --primary-dark: #00b894;
+                --primary-light: #00f5d4;
+                
+                /* Secondary Colors */
+                --secondary: #6366f1;
+                --secondary-dark: #4f46e5;
+                --secondary-light: #818cf8;
+                
+                /* Accent Colors */
+                --accent: #f59e0b;
+                --accent-dark: #d97706;
+                --accent-light: #fbbf24;
+                
+                /* Success/Error Colors */
+                --success: #10b981;
+                --error: #ef4444;
+                --warning: #f59e0b;
+                
+                /* Neutral Colors - Modern Dark Theme */
+                --bg-primary: #0f0f23;
+                --bg-secondary: #1a1a2e;
+                --bg-tertiary: #16213e;
+                --bg-card: #1e293b;
+                --bg-sidebar: #0f172a;
+                
+                /* Text Colors */
+                --text-primary: #f8fafc;
+                --text-secondary: #cbd5e1;
+                --text-muted: #64748b;
+                --text-accent: #00d4aa;
+                
+                /* Border Colors */
+                --border-primary: #334155;
+                --border-secondary: #475569;
+                --border-accent: #00d4aa;
+                
+                /* Spacing Scale */
+                --space-xs: 0.25rem;
+                --space-sm: 0.5rem;
+                --space-md: 1rem;
+                --space-lg: 1.5rem;
+                --space-xl: 2rem;
+                --space-2xl: 3rem;
+                --space-3xl: 4rem;
+                
+                /* Border Radius */
+                --radius-sm: 0.375rem;
+                --radius-md: 0.5rem;
+                --radius-lg: 0.75rem;
+                --radius-xl: 1rem;
+                --radius-2xl: 1.5rem;
+                
+                /* Transitions */
+                --transition-fast: 0.15s ease;
+                --transition-normal: 0.3s ease;
+                --transition-slow: 0.5s ease;
+                
+                /* Shadows */
+                --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+                --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+                --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+                --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            }}
+            
+            /* Base Styles */
+            * {{
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }}
+            
+            body {{
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                background: var(--bg-primary);
+                color: var(--text-primary);
+                line-height: 1.6;
+                overflow-x: hidden;
+            }}
+            
+            /* Enhanced Analysis Header */
+            .enhanced-header {{
+                background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+                padding: var(--space-2xl) 0;
+                text-align: center;
+                border-bottom: 1px solid var(--border-primary);
+            }}
+            
+            .enhanced-header h1 {{
+                font-size: 3rem;
+                font-weight: 800;
+                background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                margin-bottom: var(--space-md);
+            }}
+            
+            .enhanced-header p {{
+                font-size: 1.2rem;
+                color: var(--text-secondary);
+                max-width: 600px;
+                margin: 0 auto;
+            }}
+            
+            /* Analysis Grid */
+            .analysis-grid {{
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+                gap: var(--space-xl);
+                padding: var(--space-2xl);
+                max-width: 1400px;
+                margin: 0 auto;
+            }}
+            
+            /* Analysis Cards */
+            .analysis-card {{
+                background: var(--bg-card);
+                border: 1px solid var(--border-primary);
+                border-radius: var(--radius-xl);
+                padding: var(--space-xl);
+                box-shadow: var(--shadow-lg);
+                transition: var(--transition-normal);
+            }}
+            
+            .analysis-card:hover {{
+                transform: translateY(-4px);
+                box-shadow: var(--shadow-xl);
+                border-color: var(--border-accent);
+            }}
+            
+            .analysis-card h3 {{
+                color: var(--primary);
+                font-size: 1.5rem;
+                font-weight: 700;
+                margin-bottom: var(--space-lg);
+                display: flex;
+                align-items: center;
+                gap: var(--space-sm);
+            }}
+            
+            /* Signal Display */
+            .signal-display {{
+                text-align: center;
+                margin: var(--space-lg) 0;
+            }}
+            
+            .signal-value {{
+                font-size: 3rem;
+                font-weight: 800;
+                margin-bottom: var(--space-sm);
+            }}
+            
+            .signal-label {{
+                font-size: 1rem;
+                color: var(--text-secondary);
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+            }}
+            
+            /* Signal Badges */
+            .signal-badge {{
+                font-size: 1.1rem;
+                padding: var(--space-sm) var(--space-lg);
+                border-radius: var(--radius-lg);
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }}
+            
+            /* Metrics Grid */
+            .metrics-grid {{
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: var(--space-md);
+                margin-top: var(--space-lg);
+            }}
+            
+            .metric-item {{
+                text-align: center;
+                padding: var(--space-md);
+                background: var(--bg-secondary);
+                border-radius: var(--radius-md);
+                border: 1px solid var(--border-secondary);
+            }}
+            
+            .metric-value {{
+                font-size: 1.2rem;
+                font-weight: 700;
+                color: var(--primary);
+                margin-bottom: var(--space-xs);
+            }}
+            
+            .metric-label {{
+                font-size: 0.9rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }}
+            
+            /* Combined Analysis Section */
+            .combined-analysis {{
+                background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+                border: 2px solid var(--border-accent);
+                border-radius: var(--radius-2xl);
+                padding: var(--space-2xl);
+                margin: var(--space-2xl);
+                text-align: center;
+            }}
+            
+            .combined-analysis h2 {{
+                font-size: 2.5rem;
+                font-weight: 800;
+                color: var(--primary);
+                margin-bottom: var(--space-lg);
+            }}
+            
+            .combined-signal {{
+                font-size: 4rem;
+                font-weight: 900;
+                margin: var(--space-xl) 0;
+            }}
+            
+            .confidence-score {{
+                font-size: 1.5rem;
+                color: var(--text-secondary);
+                margin-bottom: var(--space-lg);
+            }}
+            
+            .recommendation {{
+                font-size: 1.2rem;
+                color: var(--text-primary);
+                background: var(--bg-card);
+                padding: var(--space-lg);
+                border-radius: var(--radius-lg);
+                border: 1px solid var(--border-accent);
+                max-width: 800px;
+                margin: 0 auto;
+            }}
+            
+            /* Responsive Design */
+            @media (max-width: 768px) {{
+                .analysis-grid {{
+                    grid-template-columns: 1fr;
+                    padding: var(--space-lg);
+                }}
+                
+                .enhanced-header h1 {{
+                    font-size: 2rem;
+                }}
+                
+                .combined-analysis {{
+                    margin: var(--space-lg);
+                    padding: var(--space-lg);
+                }}
+                
+                .combined-signal {{
+                    font-size: 2.5rem;
+                }}
+            }}
+        </style>
+    </head>
+    <body>
+        <!-- Enhanced Analysis Header -->
+        <div class="enhanced-header">
+            <h1><i class="fas fa-chart-line me-3"></i>Enhanced Crypto Analysis</h1>
+            <p>Comprehensive Technical & Fundamental Analysis with AI-Powered Insights</p>
+        </div>
+        
+        <!-- Analysis Grid -->
+        <div class="analysis-grid">
+            <!-- Technical Analysis Card -->
+            <div class="analysis-card">
+                <h3><i class="fas fa-chart-area me-2"></i>Technical Analysis</h3>
+                
+                <!-- RSI Section -->
+                <div class="signal-display">
+                    <div class="signal-value">{technical.rsi_analysis.value:.2f}</div>
+                    <div class="signal-label">RSI Value</div>
+                </div>
+                
+                <div class="text-center mb-3">
+                    <span class="badge bg-{rsi_color} signal-badge">
+                        <i class="fas fa-thermometer-half me-2"></i>
+                        {technical.rsi_analysis.signal.value.upper()}
+                    </span>
+                </div>
+                
+                <!-- MACD Section -->
+                <div class="signal-display">
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div class="metric-value">{technical.macd_analysis.macd_line:.4f}</div>
+                            <div class="metric-label">MACD Line</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">{technical.macd_analysis.signal_line:.4f}</div>
+                            <div class="metric-label">Signal Line</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value {('text-success' if technical.macd_analysis.histogram >= 0 else 'text-danger')}">{technical.macd_analysis.histogram:.4f}</div>
+                            <div class="metric-label">Histogram</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <span class="badge bg-{macd_color} signal-badge">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        {technical.macd_analysis.signal.value.upper()}
+                    </span>
+                </div>
+                
+                <!-- Moving Averages Section -->
+                <div class="signal-display">
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div class="metric-value">{technical.ma_analysis.sma_20:.2f}</div>
+                            <div class="metric-label">SMA 20</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">{technical.ma_analysis.sma_50:.2f}</div>
+                            <div class="metric-label">SMA 50</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">{technical.ma_analysis.ema_12:.2f}</div>
+                            <div class="metric-label">EMA 12</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">{technical.ma_analysis.ema_26:.2f}</div>
+                            <div class="metric-label">EMA 26</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <span class="badge bg-{ma_color} signal-badge">
+                        <i class="fas fa-chart-line me-2"></i>
+                        {technical.ma_analysis.signal.value.upper()}
+                    </span>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <span class="badge bg-secondary signal-badge">
+                        <i class="fas fa-cogs me-2"></i>
+                        Confidence: {technical.confidence_score:.1f}%
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Fundamental Analysis Card -->
+            <div class="analysis-card">
+                <h3><i class="fas fa-chart-pie me-2"></i>Fundamental Analysis</h3>
+                
+                <!-- Overall Score -->
+                <div class="signal-display">
+                    <div class="signal-value">{fundamental.overall_score:.1f}</div>
+                    <div class="signal-label">Fundamental Score</div>
+                </div>
+                
+                <div class="text-center mb-3">
+                    <span class="badge bg-{fundamental_color} signal-badge">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        {fundamental.signal.value.upper()}
+                    </span>
+                </div>
+                
+                <!-- Market Data -->
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-value">{market_cap_str}</div>
+                        <div class="metric-label">Market Cap</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{volume_str}</div>
+                        <div class="metric-label">24h Volume</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{price_change_24h_str}</div>
+                        <div class="metric-label">24h Change</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{price_change_7d_str}</div>
+                        <div class="metric-label">7d Change</div>
+                    </div>
+                </div>
+                
+                <!-- News Sentiment -->
+                {f'''
+                <div class="mt-3">
+                    <h5 class="text-center mb-2">News Sentiment</h5>
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div class="metric-value">{fundamental.news_sentiment.sentiment_score:.2f}</div>
+                            <div class="metric-label">Sentiment</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">{fundamental.news_sentiment.news_count}</div>
+                            <div class="metric-label">Articles</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">{fundamental.news_sentiment.positive_news}</div>
+                            <div class="metric-label">Positive</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">{fundamental.news_sentiment.negative_news}</div>
+                            <div class="metric-label">Negative</div>
+                        </div>
+                    </div>
+                </div>
+                ''' if fundamental.news_sentiment else ''}
+                
+                <!-- Social Metrics -->
+                {f'''
+                <div class="mt-3">
+                    <h5 class="text-center mb-2">Social Metrics</h5>
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div class="metric-value">{twitter_followers_str}</div>
+                            <div class="metric-label">Twitter</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">{reddit_subscribers_str}</div>
+                            <div class="metric-label">Reddit</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">{active_addresses_str}</div>
+                            <div class="metric-label">Active Addresses</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value">{transaction_count_str}</div>
+                            <div class="metric-label">Transactions</div>
+                        </div>
+                    </div>
+                </div>
+                ''' if social_metrics and on_chain_metrics else ''}
+                
+                <div class="text-center mt-3">
+                    <span class="badge bg-secondary signal-badge">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Confidence: {fundamental.confidence_score:.1f}%
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Combined Analysis Section -->
+        <div class="combined-analysis">
+            <h2><i class="fas fa-brain me-3"></i>Combined Analysis</h2>
+            
+            <div class="combined-signal">
+                <span class="badge bg-{combined_color} signal-badge" style="font-size: 2rem; padding: 1rem 2rem;">
+                    <i class="fas fa-{'arrow-up' if enhanced_analysis.combined_signal.value == 'buy' else 'arrow-down' if enhanced_analysis.combined_signal.value == 'sell' else 'minus'} me-3"></i>
+                    {enhanced_analysis.combined_signal.value.upper()}
+                </span>
+            </div>
+            
+            <div class="confidence-score">
+                <i class="fas fa-chart-line me-2"></i>
+                Signal Strength: {enhanced_analysis.signal_strength}
+            </div>
+            
+            <div class="confidence-score">
+                <i class="fas fa-percentage me-2"></i>
+                Overall Confidence: {enhanced_analysis.overall_confidence:.1f}%
+            </div>
+            
+            <div class="recommendation">
+                <i class="fas fa-lightbulb me-2"></i>
+                {enhanced_analysis.recommendation}
+            </div>
+            
+            <div class="mt-4">
+                <small class="text-muted">
+                    Technical Weight: {enhanced_analysis.technical_weight * 100:.0f}% | 
+                    Fundamental Weight: {enhanced_analysis.fundamental_weight * 100:.0f}% |
+                    Last Updated: {enhanced_analysis.last_updated.strftime('%Y-%m-%d %H:%M:%S')}
+                </small>
+            </div>
+        </div>
+        
+        <!-- JavaScript -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            // Add any interactive functionality here
+            console.log('Enhanced Analysis Page Loaded');
+        </script>
     </body>
     </html>
     """

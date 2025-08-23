@@ -52,6 +52,37 @@ class Settings(BaseSettings):
         "TRX", "ETC", "FIL", "NEAR", "ALGO", "VET", "MANA", "SAND"
     ]
     
+    # Fundamental analysis settings
+    fundamental_analysis_enabled: bool = True
+    coingecko_api_timeout: int = 30
+    cryptopanic_api_timeout: int = 30
+    social_metrics_enabled: bool = True
+    on_chain_metrics_enabled: bool = True
+    
+    # Analysis weights (technical vs fundamental)
+    technical_analysis_weight: float = 0.6
+    fundamental_analysis_weight: float = 0.4
+    
+    # Fundamental scoring thresholds
+    fundamental_score_strong_buy: float = 70.0
+    fundamental_score_buy: float = 55.0
+    fundamental_score_hold: float = 45.0
+    fundamental_score_sell: float = 30.0
+    
+    # News sentiment settings
+    news_analysis_enabled: bool = True
+    news_articles_limit: int = 20
+    sentiment_threshold_positive: float = 0.1
+    sentiment_threshold_negative: float = -0.1
+    
+    # Social metrics thresholds
+    social_twitter_followers_threshold: int = 1000000
+    social_github_activity_high: str = "High"
+    
+    # On-chain metrics thresholds
+    onchain_active_addresses_threshold: int = 100000
+    onchain_transaction_count_threshold: int = 100000
+    
     class Config:
         env_file = ".env"
         case_sensitive = True

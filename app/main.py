@@ -154,6 +154,14 @@ async def test_websocket():
     return HTMLResponse(content=content)
 
 
+@app.get("/test-fundamental")
+async def test_fundamental():
+    """Test fundamental analysis functionality."""
+    with open("test_fundamental.html", "r") as f:
+        content = f.read()
+    return HTMLResponse(content=content)
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(

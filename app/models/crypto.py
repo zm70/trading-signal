@@ -100,6 +100,79 @@ class CombinedAnalysis(BaseModel):
     confidence_score: float = Field(..., description="Confidence score (0-100)")
 
 
+class FundamentalData(BaseModel):
+    """Fundamental data from various sources."""
+    market_cap: Optional[float] = Field(None, description="Market capitalization in USD")
+    volume_24h: Optional[float] = Field(None, description="24-hour trading volume")
+    circulating_supply: Optional[float] = Field(None, description="Circulating supply")
+    total_supply: Optional[float] = Field(None, description="Total supply")
+    max_supply: Optional[float] = Field(None, description="Maximum supply")
+    price_change_24h: Optional[float] = Field(None, description="24-hour price change percentage")
+    price_change_7d: Optional[float] = Field(None, description="7-day price change percentage")
+    price_change_30d: Optional[float] = Field(None, description="30-day price change percentage")
+    dominance: Optional[float] = Field(None, description="Market dominance percentage")
+    rank: Optional[int] = Field(None, description="Market rank")
+    last_updated: Optional[datetime] = Field(None, description="Last updated timestamp")
+
+
+class NewsSentiment(BaseModel):
+    """News sentiment analysis data."""
+    sentiment_score: float = Field(..., description="Sentiment score (-1 to 1)")
+    sentiment_label: str = Field(..., description="Sentiment label (positive/negative/neutral)")
+    news_count: int = Field(..., description="Number of news articles analyzed")
+    positive_news: int = Field(..., description="Number of positive news articles")
+    negative_news: int = Field(..., description="Number of negative news articles")
+    neutral_news: int = Field(..., description="Number of neutral news articles")
+    last_updated: Optional[datetime] = Field(None, description="Last updated timestamp")
+
+
+class SocialMetrics(BaseModel):
+    """Social media metrics and sentiment."""
+    twitter_followers: Optional[int] = Field(None, description="Twitter followers count")
+    twitter_sentiment: Optional[float] = Field(None, description="Twitter sentiment score")
+    reddit_subscribers: Optional[int] = Field(None, description="Reddit community subscribers")
+    reddit_sentiment: Optional[float] = Field(None, description="Reddit sentiment score")
+    telegram_members: Optional[int] = Field(None, description="Telegram channel members")
+    github_activity: Optional[str] = Field(None, description="GitHub activity level")
+    last_updated: Optional[datetime] = Field(None, description="Last updated timestamp")
+
+
+class OnChainMetrics(BaseModel):
+    """On-chain blockchain metrics."""
+    active_addresses: Optional[int] = Field(None, description="Active addresses count")
+    transaction_count: Optional[int] = Field(None, description="Transaction count")
+    network_hash_rate: Optional[float] = Field(None, description="Network hash rate")
+    staking_ratio: Optional[float] = Field(None, description="Staking ratio percentage")
+    defi_tvl: Optional[float] = Field(None, description="DeFi Total Value Locked")
+    last_updated: Optional[datetime] = Field(None, description="Last updated timestamp")
+
+
+class FundamentalAnalysis(BaseModel):
+    """Comprehensive fundamental analysis results."""
+    fundamental_data: FundamentalData = Field(..., description="Basic fundamental data")
+    news_sentiment: Optional[NewsSentiment] = Field(None, description="News sentiment analysis")
+    social_metrics: Optional[SocialMetrics] = Field(None, description="Social media metrics")
+    on_chain_metrics: Optional[OnChainMetrics] = Field(None, description="On-chain metrics")
+    overall_score: float = Field(..., description="Overall fundamental score (0-100)")
+    signal: SignalType = Field(..., description="Fundamental trading signal")
+    signal_text: str = Field(..., description="Human readable fundamental signal")
+    confidence_score: float = Field(..., description="Confidence score (0-100)")
+    last_updated: datetime = Field(..., description="Last updated timestamp")
+
+
+class EnhancedCombinedAnalysis(BaseModel):
+    """Enhanced combined analysis including fundamental factors."""
+    technical_analysis: CombinedAnalysis = Field(..., description="Technical analysis results")
+    fundamental_analysis: FundamentalAnalysis = Field(..., description="Fundamental analysis results")
+    combined_signal: SignalType = Field(..., description="Combined technical and fundamental signal")
+    signal_strength: str = Field(..., description="Signal strength description")
+    technical_weight: float = Field(0.6, description="Weight given to technical analysis (0-1)")
+    fundamental_weight: float = Field(0.4, description="Weight given to fundamental analysis (0-1)")
+    overall_confidence: float = Field(..., description="Overall confidence score (0-100)")
+    recommendation: str = Field(..., description="Final trading recommendation")
+    last_updated: datetime = Field(..., description="Last updated timestamp")
+
+
 class CryptoAnalysis(BaseModel):
     """Complete cryptocurrency analysis."""
     symbol: str = Field(..., description="Cryptocurrency symbol")

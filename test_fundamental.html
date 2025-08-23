@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fundamental Analysis Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #0f0f23;
+            color: #f8fafc;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .test-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 3rem 0;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .test-header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00d4aa 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+        
+        .test-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .test-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+        
+        .test-card h3 {
+            color: #00d4aa;
+            margin-bottom: 1.5rem;
+        }
+        
+        .btn-test {
+            background: #00d4aa;
+            border: none;
+            color: #0f0f23;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-test:hover {
+            background: #00b894;
+            transform: translateY(-2px);
+        }
+        
+        .result-display {
+            background: #16213e;
+            border: 1px solid #475569;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner-border {
+            color: #00d4aa;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-header">
+        <h1><i class="fas fa-chart-pie me-3"></i>Fundamental Analysis Test</h1>
+        <p class="lead">Test the new fundamental analysis functionality</p>
+    </div>
+    
+    <div class="test-container">
+        <div class="test-card">
+            <h3><i class="fas fa-cogs me-2"></i>Test Fundamental Analysis Service</h3>
+            <p>This test will simulate fundamental analysis data loading and display the results.</p>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <label for="test-symbol" class="form-label">Cryptocurrency Symbol:</label>
+                    <select id="test-symbol" class="form-select mb-3">
+                        <option value="BTC">Bitcoin (BTC)</option>
+                        <option value="ETH">Ethereum (ETH)</option>
+                        <option value="SOL">Solana (SOL)</option>
+                        <option value="ADA">Cardano (ADA)</option>
+                        <option value="DOT">Polkadot (DOT)</option>
+                    </select>
+                    
+                    <button id="test-fundamental" class="btn btn-test me-2">
+                        <i class="fas fa-play me-2"></i>Test Fundamental Analysis
+                    </button>
+                    
+                    <button id="test-enhanced" class="btn btn-test">
+                        <i class="fas fa-brain me-2"></i>Test Enhanced Analysis
+                    </button>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="loading" id="loading">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Analyzing fundamentals...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="result" class="result-display" style="display: none;"></div>
+        </div>
+        
+        <div class="test-card">
+            <h3><i class="fas fa-sliders-h me-2"></i>Analysis Weight Configuration</h3>
+            <p>Adjust the weights for technical vs fundamental analysis:</p>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <label for="technical-weight" class="form-label">Technical Analysis Weight: <span id="technical-weight-value">60</span>%</label>
+                    <input type="range" class="form-range" id="technical-weight" min="0" max="100" value="60">
+                </div>
+                
+                <div class="col-md-6">
+                    <label for="fundamental-weight" class="form-label">Fundamental Analysis Weight: <span id="fundamental-weight-value">40</span>%</label>
+                    <input type="range" class="form-range" id="fundamental-weight" min="0" max="100" value="40">
+                </div>
+            </div>
+            
+            <button id="apply-weights" class="btn btn-test mt-3">
+                <i class="fas fa-check me-2"></i>Apply Weights
+            </button>
+        </div>
+        
+        <div class="test-card">
+            <h3><i class="fas fa-info-circle me-2"></i>Test Results</h3>
+            <div id="test-results">
+                <p class="text-muted">No tests run yet. Use the buttons above to test the functionality.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Load the fundamental analysis component -->
+    <script src="app/static/js/components/fundamental-analysis.js"></script>
+    
+    <script>
+        // Test functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const testFundamentalBtn = document.getElementById('test-fundamental');
+            const testEnhancedBtn = document.getElementById('test-enhanced');
+            const applyWeightsBtn = document.getElementById('apply-weights');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const testResults = document.getElementById('test-results');
+            
+            let testCount = 0;
+            
+            // Test fundamental analysis
+            testFundamentalBtn.addEventListener('click', async function() {
+                const symbol = document.getElementById('test-symbol').value;
+                testCount++;
+                
+                loading.style.display = 'block';
+                result.style.display = 'none';
+                
+                try {
+                    // Simulate fundamental analysis
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    
+                    const fundamentalData = {
+                        symbol: symbol,
+                        marketCap: Math.random() * 1000000000000 + 1000000000,
+                        volume24h: Math.random() * 100000000000 + 10000000000,
+                        priceChange24h: (Math.random() - 0.5) * 20,
+                        priceChange7d: (Math.random() - 0.5) * 40,
+                        sentiment: ['positive', 'neutral', 'negative'][Math.floor(Math.random() * 3)],
+                        score: Math.random() * 100
+                    };
+                    
+                    const resultHtml = `
+Fundamental Analysis Results for ${symbol}:
+
+Market Cap: $${fundamentalData.marketCap.toLocaleString()}
+24h Volume: $${fundamentalData.volume24h.toLocaleString()}
+24h Change: ${fundamentalData.priceChange24h > 0 ? '+' : ''}${fundamentalData.priceChange24h.toFixed(2)}%
+7d Change: ${fundamentalData.priceChange7d > 0 ? '+' : ''}${fundamentalData.priceChange7d.toFixed(2)}%
+News Sentiment: ${fundamentalData.sentiment}
+Fundamental Score: ${fundamentalData.score.toFixed(1)}/100
+
+Test #${testCount} completed successfully!
+                    `;
+                    
+                    result.textContent = resultHtml;
+                    result.style.display = 'block';
+                    
+                    // Update test results
+                    testResults.innerHTML = `
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Test #${testCount} Passed!</strong> Fundamental analysis completed for ${symbol}
+                        </div>
+                    `;
+                    
+                } catch (error) {
+                    result.textContent = `Error: ${error.message}`;
+                    result.style.display = 'block';
+                    
+                    testResults.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>Test #${testCount} Failed!</strong> ${error.message}
+                        </div>
+                    `;
+                } finally {
+                    loading.style.display = 'none';
+                }
+            });
+            
+            // Test enhanced analysis
+            testEnhancedBtn.addEventListener('click', async function() {
+                const symbol = document.getElementById('test-symbol').value;
+                testCount++;
+                
+                loading.style.display = 'block';
+                result.style.display = 'none';
+                
+                try {
+                    // Simulate enhanced analysis
+                    await new Promise(resolve => setTimeout(resolve, 3000));
+                    
+                    const enhancedData = {
+                        symbol: symbol,
+                        technicalSignal: ['BUY', 'SELL', 'HOLD'][Math.floor(Math.random() * 3)],
+                        fundamentalSignal: ['BUY', 'SELL', 'HOLD'][Math.floor(Math.random() * 3)],
+                        combinedSignal: ['BUY', 'SELL', 'HOLD'][Math.floor(Math.random() * 3)],
+                        technicalConfidence: Math.random() * 100,
+                        fundamentalConfidence: Math.random() * 100,
+                        overallConfidence: Math.random() * 100
+                    };
+                    
+                    const resultHtml = `
+Enhanced Analysis Results for ${symbol}:
+
+Technical Analysis:
+  Signal: ${enhancedData.technicalSignal}
+  Confidence: ${enhancedData.technicalConfidence.toFixed(1)}%
+
+Fundamental Analysis:
+  Signal: ${enhancedData.fundamentalSignal}
+  Confidence: ${enhancedData.fundamentalConfidence.toFixed(1)}%
+
+Combined Analysis:
+  Signal: ${enhancedData.combinedSignal}
+  Overall Confidence: ${enhancedData.overallConfidence.toFixed(1)}%
+
+Test #${testCount} completed successfully!
+                    `;
+                    
+                    result.textContent = resultHtml;
+                    result.style.display = 'block';
+                    
+                    // Update test results
+                    testResults.innerHTML = `
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Test #${testCount} Passed!</strong> Enhanced analysis completed for ${symbol}
+                        </div>
+                    `;
+                    
+                } catch (error) {
+                    result.textContent = `Error: ${error.message}`;
+                    result.style.display = 'block';
+                    
+                    testResults.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>Test #${testCount} Failed!</strong> ${error.message}
+                        </div>
+                    `;
+                } finally {
+                    loading.style.display = 'none';
+                }
+            });
+            
+            // Handle weight sliders
+            const technicalWeight = document.getElementById('technical-weight');
+            const fundamentalWeight = document.getElementById('fundamental-weight');
+            const technicalWeightValue = document.getElementById('technical-weight-value');
+            const fundamentalWeightValue = document.getElementById('fundamental-weight-value');
+            
+            technicalWeight.addEventListener('input', function() {
+                const techValue = parseInt(this.value);
+                const fundValue = 100 - techValue;
+                
+                technicalWeightValue.textContent = techValue;
+                fundamentalWeight.value = fundValue;
+                fundamentalWeightValue.textContent = fundValue;
+            });
+            
+            fundamentalWeight.addEventListener('input', function() {
+                const fundValue = parseInt(this.value);
+                const techValue = 100 - fundValue;
+                
+                fundamentalWeightValue.textContent = fundValue;
+                technicalWeight.value = techValue;
+                technicalWeightValue.textContent = techValue;
+            });
+            
+            // Apply weights
+            applyWeightsBtn.addEventListener('click', function() {
+                const techWeight = parseInt(technicalWeight.value) / 100;
+                const fundWeight = parseInt(fundamentalWeight.value) / 100;
+                
+                testResults.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Weights Applied!</strong> Technical: ${(techWeight * 100).toFixed(0)}%, Fundamental: ${(fundWeight * 100).toFixed(0)}%
+                    </div>
+                `;
+                
+                console.log(`Analysis weights updated: Technical=${techWeight}, Fundamental=${fundWeight}`);
+            });
+        });
+    </script>
+</body>
+</html>

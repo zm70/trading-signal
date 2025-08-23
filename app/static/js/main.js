@@ -63,6 +63,10 @@ class CryptoApp {
         if (typeof maAnalysis !== 'undefined') {
             this.components.maAnalysis = maAnalysis;
         }
+        
+        if (typeof fundamentalAnalysis !== 'undefined') {
+            this.components.fundamentalAnalysis = fundamentalAnalysis;
+        }
     }
 
     // Setup global event listeners
